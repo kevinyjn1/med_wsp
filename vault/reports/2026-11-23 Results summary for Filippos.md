@@ -157,7 +157,9 @@ early layers costs 3.8 to 7.0 points. The follow-up sweep around layers 10 to 13
   [EXP-07](../../experiments/exp_07_layer_looping/RESULTS.md),
   [MIT exp 3](../../experiments/exp_01_mit3_language/RESULTS.md),
   [MIT exp 8](../../experiments/exp_03_mit8_math/RESULTS.md).
-- Viewer screenshots: [patching by layer](../attachments/viz_exp05b_patching_activations.jpg),
+- Viewer screenshots: [accuracy by prompt against the paper](../attachments/viz_exp04_prompts_accuracy.jpg),
+  [every question per model and prompt](../attachments/viz_exp04_prompts_questions.jpg),
+  [patching by layer](../attachments/viz_exp05b_patching_activations.jpg),
   [every transfer Astra scored](../attachments/viz_exp05c_transfers.jpg),
   [the transfer's weights](../attachments/viz_exp05c_candidate_weights.jpg),
   [layer looping](../attachments/viz_exp07_looping_scan.jpg).

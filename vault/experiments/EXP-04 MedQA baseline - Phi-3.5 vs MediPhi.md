@@ -68,3 +68,19 @@ depends on medical content is one of the things the donor experiment has to find
 
 ## Links
 [[Corbeil et al. 2025 - MediPhi]] - [[EXP-05 Medical circuit discovery and transfer]] - [[2026-11-21 Session 01]]
+
+## Which questions, and the viewer (added 2026-11-23 and 2026-11-29)
+- `experiments/exp_04_medqa_baseline/contrast.py` -> `processed/picks_test.csv`: every test question with the
+  correct letter and each model's pick under the plain-text and the chat prompt.
+- Plain-text prompt, 1,273 questions: all three right 448; Phi-3.5 wrong and a medical model right 219 (113 only
+  MediPhi-Instruct, 78 both, 28 only MediPhi); Phi-3.5 right and a medical model wrong 170; none right 436.
+- Of the 191 questions MediPhi-Instruct gets and Phi-3.5 misses, Phi-3.5 answers 134 correctly under the chat
+  prompt; its wrong pick with plain text is "A" in 100 of them.
+- Viewer dataset `exp04_medqa_prompts` ([[Visualization index]]): the accuracy table against the paper, the three
+  prompts verbatim, and a grid of all questions per model and prompt.
+
+![[viz_exp04_prompts_accuracy.jpg]]
+
+![[viz_exp04_prompts_questions.jpg]]
+
+![[exp04_venn_plain_text.png]]

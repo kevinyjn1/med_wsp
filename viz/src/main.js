@@ -41,6 +41,9 @@ const dom = {
   title: document.getElementById("title"),
   subtitle: document.getElementById("subtitle"),
   facts: document.getElementById("facts"),
+  texts: document.getElementById("texts"),
+  textsTitle: document.getElementById("texts-title"),
+  textsBlocks: document.getElementById("texts-blocks"),
   legendBars: document.getElementById("legend-bars"),
   colorNote: document.getElementById("color-note"),
   gamma: document.getElementById("gamma"),
@@ -85,6 +88,7 @@ uniform sampler2D tData;
 uniform vec2 uSize;          // cols, rows
 uniform float uSigned, uQuantized, uSqrt, uVmax, uColorMax, uGamma, uDim;
 uniform float uHasMissing, uMissing;   // cells holding uMissing were not measured
+uniform float uColorMin;               // magnitude panels: the value drawn in the darkest color (0 unless set)
 uniform vec2 uHover;         // col, row of the hovered cell, or -1
 uniform vec2 uBand;          // band size in cols, rows (0 = none)
 uniform vec3 uNeutral, uNegMid, uNegMax, uPosMid, uPosMax, uSeq0, uSeq1, uSeq2, uSeq3, uGap;
@@ -112,7 +116,9 @@ void main() {
     float q = uSigned > 0.5 ? (raw * 255.0 - 128.0) / 127.0 : raw;
     v = uSqrt > 0.5 ? sign(q) * q * q : q;
   }
-  float mag = pow(clamp(abs(v) * uVmax / uColorMax, 0.0, 1.0), uGamma);
+  float mag = uSigned > 0.5
+    ? pow(clamp(abs(v) * uVmax / uColorMax, 0.0, 1.0), uGamma)
+    : pow(clamp((abs(v) * uVmax - uColorMin) / max(uColorMax - uColorMin, 1e-12), 0.0, 1.0), uGamma);
   vec3 color = uSigned > 0.5
     ? (v < 0.0 ? ramp3(uNeutral, uNegMid, uNegMax, mag) : ramp3(uNeutral, uPosMid, uPosMax, mag))
     : sequential(mag);
@@ -196,6 +202,7 @@ function panelMaterial(panel, texture, gamma) {
       uSqrt: { value: panel.encoding === "sqrt" ? 1 : 0 },
       uVmax: { value: panel.vmax },
       uColorMax: { value: panel.colorMax ?? panel.vmax },
+      uColorMin: { value: panel.colorMin ?? 0 },
       uGamma: { value: gamma },
       uDim: { value: 0 },
       uHasMissing: { value: panel.missing === undefined ? 0 : 1 },
@@ -373,6 +380,19 @@ async function loadDataset(id) {
               if (x === 0) labelPixels = Math.max(labelPixels, el.offsetWidth);
             });
           }
+          // Small tables may print a text in each cell (for example the value); it shows while the cell is wide
+          // enough on screen to hold it.
+          (panel.cellLabels || []).forEach((text, i) => {
+            if (!text) return;
+            const at = new THREE.Vector3(x + ((i % panel.cols) + 0.5) * cellW, y - (Math.floor(i / panel.cols) + 0.5) * cell, z);
+            // dark text on the bright half of the color scale, light text on the dark half
+            const value = panel.dtype === "uint8" || (panel.missing !== undefined && data[i] === Math.fround(panel.missing)) ? 0 : Math.abs(data[i]);
+            const top = panel.colorMax ?? panel.vmax;
+            const bottom = panel.signed ? 0 : (panel.colorMin ?? 0);
+            const bright = (value - bottom) / Math.max(top - bottom, 1e-12) > 0.5;
+            const el = addLabel(labels, bright ? "cell on-bright" : "cell", text, at, { anchor: "center-middle", span: cellW });
+            labels.at(-1).minPixels = el.offsetWidth + 14;
+          });
           for (const mark of panel.highlights || []) {
             const isRow = mark.axis === "row";
             const at = isRow
@@ -422,6 +442,17 @@ function renderSidebar(manifest) {
   dom.subtitle.textContent = manifest.subtitle;
   dom.facts.replaceChildren(...manifest.facts.map((fact) => Object.assign(document.createElement("li"), { textContent: fact })));
   dom.colorNote.textContent = manifest.colorNote || "";
+
+  // Optional verbatim texts (for example the prompts a dataset compares), shown with their line breaks.
+  const texts = manifest.texts;
+  dom.texts.hidden = !texts;
+  dom.textsTitle.textContent = texts?.title ?? "";
+  dom.textsBlocks.replaceChildren(
+    ...(texts?.blocks ?? []).flatMap((block) => [
+      Object.assign(document.createElement("div"), { className: "text-label", textContent: block.label }),
+      Object.assign(document.createElement("pre"), { textContent: block.text }),
+    ]),
+  );
 
   const all = current.panels.map((p) => p.panel);
   const bars = [];
@@ -565,7 +596,13 @@ const UNIT_LABEL = {
   share: "Answered correctly",
   count: "Changed",
   tensors: "Taken from the donor",
+  accuracy: "Accuracy",
+  correct: "Answer",
 };
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
 
 function formatValue(value, unit) {
   if (value === null) return "not measured";
@@ -575,6 +612,8 @@ function formatValue(value, unit) {
   if (unit === "share") return `${(100 * value).toFixed(1)} % of the set`;
   if (unit === "count") return `${value.toFixed(0)} questions`;
   if (unit === "tensors") return `${value.toFixed(0)} of the layer's 6 weight tensors`;
+  if (unit === "accuracy") return `${(100 * value).toFixed(2)} %`;
+  if (unit === "correct") return value > 0.5 ? "right" : "wrong";
   if (unit === "points") return `${value >= 0 ? "+" : ""}${value.toFixed(2)} points`;
   const abs = Math.abs(value);
   return abs !== 0 && abs < 0.001 ? value.toExponential(2) : value.toFixed(4);
@@ -619,6 +658,8 @@ function onMove(event) {
     const i = m.axis === "row" ? row : col;
     return i >= m.start && i < m.start + m.size;
   });
+  // a dataset may carry one text per cell (for example the question a cell stands for and each model's answer)
+  const cellNote = current.manifest.cellNotes?.[panel.cellNotes]?.[row * panel.cols + col];
   const lines = [
     ["Row", `${row}${rowBand ? ` (${rowBand})` : ""}`],
     ["Column", `${col}${colBand ? ` (${colBand})` : ""}`],
@@ -631,6 +672,7 @@ function onMove(event) {
   dom.tooltip.innerHTML = `<div class="t-title">${record.layerName} - ${panel.label}</div>
     <dl>${lines.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
     ${mark ? `<div class="t-note">${STATUS_ICON[mark.status]} ${mark.label}</div>` : ""}
+    ${cellNote ? `<div class="t-note t-cell">${escapeHtml(cellNote)}</div>` : ""}
     ${panel.note ? `<div class="t-note">${panel.note}</div>` : ""}`;
   dom.tooltip.hidden = false;
   const stage = dom.stage.getBoundingClientRect();
@@ -694,6 +736,7 @@ const ANCHOR = {
   "right-top": "translate(-100%, 0)",
   "right-bottom": "translate(-100%, -100%)",
   "center-top": "translate(-50%, 0)",
+  "center-middle": "translate(-50%, -50%)",
   "center-bottom": "translate(-50%, -100%)",
 };
 

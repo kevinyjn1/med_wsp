@@ -6,7 +6,7 @@ tags: [visualization]
 # Visualization index
 
 All interactive views live in the viewer under `viz/` (see `viz/README.md`): run
-`python -m wsp.viz_export mit3 mit8 weightdiff exp06 interventions looping exp05c`, then `npm run dev --prefix viz`, and open http://localhost:5173.
+`python -m wsp.viz_export mit3 mit8 weightdiff exp06 interventions looping exp05c exp04`, then `npm run dev --prefix viz`, and open http://localhost:5173.
 
 ## MIT experiment 3: the blocks Astra read
 Datasets `mit3_python`, `mit3_romaji`, `mit3_english`. Each of the four blocks shows LayerNorm gains, W_q,
@@ -79,6 +79,26 @@ Plain repetition of early layers costs up to 7 points. The damped rule on layers
 clear margin gain (+0.63, SE 0.19); its accuracy gain of +1.83 points has p = 0.19.
 
 Source: [[EXP-07 Training-free layer looping]].
+
+## EXP-04: the MedQA baseline and the three prompts
+Dataset `exp04_medqa_prompts`. Two levels; the three prompts are printed in the sidebar.
+
+![[viz_exp04_prompts_accuracy.jpg]]
+Accuracy on the 1,273 test questions. Rows: the paper's Table 13, then our three prompts. Columns: the three
+models. The paper's row and our plain-text row match; in both chat rows the three models tie. The right table is
+the lead over Phi-3.5 in the same row.
+
+![[viz_exp04_prompts_questions.jpg]]
+One cell per question, the same question at the same position in every grid. Top row (plain text): Phi-3.5,
+MediPhi, MediPhi-Instruct, and a mask of the 219 questions Phi-3.5 misses and a medical model gets. In the two
+chat rows below, Phi-3.5 lights up in most of that band. Hovering a cell shows the question and every model's
+pick.
+
+The same counts as a diagram, made by `experiments/exp_04_medqa_baseline/contrast.py`:
+
+![[exp04_venn_plain_text.png]]
+
+Source: [[EXP-04 MedQA baseline - Phi-3.5 vs MediPhi]].
 
 ## EXP-05c: the weight transfer Astra built and withdrew
 Dataset `exp05c_transfer_transfer1`. Three levels.

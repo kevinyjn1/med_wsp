@@ -11,12 +11,14 @@ Usage:
     python -m wsp.viz_export weightdiff    # MediPhi minus Phi-3.5, per head and per neuron
     python -m wsp.viz_export exp06         # the single-unit edit Astra tested and rejected (EXP-06 run1)
     python -m wsp.viz_export exp05c        # the donor transfer Astra built and withdrew (EXP-05c transfer1)
+    python -m wsp.viz_export exp04         # MedQA baseline: the paper's numbers, three prompts, every question
     python -m wsp.viz_export interventions looping   # EXP-05b patching and swaps, EXP-07 looping scan
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from functools import partial
 from pathlib import Path
@@ -38,12 +40,14 @@ def write_panel(
     signed: bool,
     quantize: bool,
     color_max: float | None = None,
+    color_min: float | None = None,
 ) -> dict:
     """Write one matrix and return its storage description for the manifest.
 
     Quantized panels store sign(x) * sqrt(|x| / vmax) in one byte: fine steps near zero, where most
     weights live, and no clipping of the largest ones. `colorMax` is where the color scale saturates.
-    NaN marks a cell that was not measured; the viewer draws it hatched and says so.
+    NaN marks a cell that was not measured; the viewer draws it hatched and says so. `color_min` (magnitude
+    panels only) is the value drawn in the darkest color, for values that all sit far from zero.
     """
     matrix = np.asarray(matrix, np.float32)
     rows, cols = matrix.shape
@@ -68,6 +72,7 @@ def write_panel(
         "file": file, "dtype": "uint8" if quantize else "float32", "encoding": "sqrt" if quantize else "linear",
         "rows": rows, "cols": cols, "signed": signed, "vmax": vmax, "colorMax": float(color_max or vmax),
         **({"missing": MISSING} if missing.any() else {}),
+        **({"colorMin": float(color_min)} if color_min is not None and not signed else {}),
     }  # fmt: skip
 
 
@@ -76,15 +81,14 @@ def bands(count: int, size: int, prefix: str) -> list[dict]:
 
 
 def tile(folder: Path, panel_id: str, label: str, values, shape: tuple[int, int], *, signed: bool,
-         color_max: float | None = None, cell: int = 6, **extra) -> dict:  # fmt: skip
+         color_max: float | None = None, color_min: float | None = None, cell: int = 6, **extra) -> dict:  # fmt: skip
     """A float32 panel from a flat list of values laid out row by row. A list shorter than the grid leaves the
     last cells empty (drawn hatched; the viewer says there is no value there)."""
     values = np.asarray(values, np.float32).ravel()
     grid = np.full(shape[0] * shape[1], np.nan, np.float32)
     grid[: len(values)] = values
-    spec = write_panel(
-        folder, panel_id, grid.reshape(shape), signed=signed, quantize=False, color_max=color_max
-    )
+    spec = write_panel(folder, panel_id, grid.reshape(shape), signed=signed, quantize=False, color_max=color_max,
+                       color_min=color_min)  # fmt: skip
     spec.update({"id": panel_id, "label": label, "cell": cell, **extra})
     if len(values) < len(grid):
         spec["missingText"] = "no value here (the grid is larger than the list)"
@@ -938,6 +942,157 @@ def export_exp05c(run: str = "transfer1", donor: str = "mediphi_instruct") -> No
         print("  -", fact)
 
 
+# --------------------------------------------------------------- EXP-04: MedQA baseline, three prompts
+# MedQA column of appendix Table 13 in Corbeil et al. 2025 (arXiv:2505.10717). The paper gives no prompt for it.
+PAPER_TABLE_13 = {"phi": 0.486, "mediphi": 0.491, "mediphi_instruct": 0.548}
+
+
+def export_exp04() -> None:
+    """MedQA baseline (EXP-04): the accuracy of the three models under each prompt next to the paper's numbers,
+    and one cell per test question showing which models answer it correctly. Every question grid uses the same
+    order, so a cell is the same question everywhere. Reads `processed/picks_test.csv` (written by
+    `experiments/exp_04_medqa_baseline/contrast.py`) and the chat-template control files."""
+    from wsp import medqa, models
+
+    src = REPO / "experiments" / "exp_04_medqa_baseline" / "processed"
+    names = {key: MODEL_NAMES[key] for key in ("phi", "mediphi", "mediphi_instruct")}
+    with open(src / "picks_test.csv", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    n, gold = len(rows), [r["correct"] for r in rows]
+    prompts = {  # key -> (short name, where it comes from)
+        "bare": ("Plain text", "ours, plain-text prompt (the replication of the paper)"),
+        "template": ("Plain text in the chat template", "ours, the same plain text inside the chat template"),
+        "chat": ("Chat prompt", "ours, chat prompt with an instruction line"),
+    }
+    picks = {(m, prompt): [r[f"{m}_{prompt}"] for r in rows] for m in names for prompt in ("bare", "chat")}
+    for m in names:
+        control = medqa.load_jsonl(src / f"lmeval_chat_{m}_test.jsonl")
+        assert [medqa.LETTERS[r["label"]] for r in control] == gold, m  # same questions, same order
+        picks[m, "template"] = [medqa.LETTERS[r["pred"]] for r in control]
+    right = {
+        key: np.array([pick == g for pick, g in zip(letters, gold, strict=True)])
+        for key, letters in picks.items()
+    }
+    folder = DATA / "exp04_medqa_prompts"
+    folder.mkdir(parents=True, exist_ok=True)
+    panel = partial(tile, folder)
+    model_labels = list(names.values())
+
+    # ---- 1. accuracy by prompt and model, next to the paper
+    accuracy = np.array(
+        [[PAPER_TABLE_13[m] for m in names]] + [[right[m, k].mean() for m in names] for k in prompts],
+        np.float32,
+    )
+    row_labels = ["Paper, appendix Table 13 (no prompt given)"] + [
+        f"Ours: {short.lower()}" for short, _ in prompts.values()
+    ]
+    row_labels[1] += " (the replication)"
+    lead = 100 * (accuracy[:, 1:] - accuracy[:, :1])
+    notes = {
+        "accuracy": [f"The paper reports {100 * PAPER_TABLE_13[m]:.1f} % and no count." for m in names]
+        + [f"{int(right[m, k].sum()):,} of {n:,} questions right, {n - int(right[m, k].sum()):,} wrong." for k in prompts for m in names],
+        "lead": [f"{names[m]} {100 * accuracy[r, c + 1]:.2f} % against Phi-3.5 {100 * accuracy[r, 0]:.2f} %."
+                 for r in range(len(accuracy)) for c, m in enumerate(list(names)[1:])],
+    }  # fmt: skip
+    low, high = float(np.floor(100 * accuracy.min()) / 100), float(accuracy.max())
+    printed = [f"{100 * PAPER_TABLE_13[m]:.1f} %" for m in names] + [
+        f"{100 * right[m, k].mean():.2f} %<br>{int(right[m, k].sum()):,} of {n:,}"
+        for k in prompts
+        for m in names
+    ]
+    board = [
+        panel("accuracy", "Accuracy on the 1,273 MedQA test questions", accuracy, accuracy.shape, signed=False,
+              color_min=low, color_max=high, cell=64, cellW=210, unit="accuracy", rowLabels=row_labels, colLabels=model_labels,
+              cellNotes="accuracy", cellLabels=printed,
+              note=f"Darkest color = {100 * low:.0f} %, brightest = {100 * high:.1f} %"),
+        panel("lead", "Lead over Phi-3.5 under the same prompt (points)", lead, lead.shape, signed=True, cell=64,
+              cellW=210, unit="points", rowNames=row_labels, colLabels=model_labels[1:], cellNotes="lead",
+              cellLabels=[f"{value:+.2f}" for value in lead.ravel()],
+              note="Accuracy of the medical model minus the accuracy of Phi-3.5 in the same row"),
+    ]  # fmt: skip
+
+    # ---- 2. one cell per question; the same question sits at the same position in every grid
+    flags = [tuple(bool(right[m, "bare"][i]) for m in names) for i in range(n)]
+    blocks = [(True, True, True), (True, True, False), (True, False, True), (True, False, False),
+              (False, True, True), (False, False, True), (False, True, False), (False, False, False)]  # fmt: skip
+    order = sorted(range(n), key=lambda i: (blocks.index(flags[i]), not right["phi", "chat"][i],
+                                            not right["mediphi_instruct", "chat"][i], i))  # fmt: skip
+    focus = np.array([not flags[i][0] and (flags[i][1] or flags[i][2]) for i in order], np.float32)
+    shape = (36, 36)  # 1,273 questions; the last 23 cells stay empty
+    where = "The same question sits at the same position in every grid of this level"
+    notes["questions"] = [
+        f"{rows[i]['id']}, correct answer {gold[i]}\n" + "\n".join(
+            f"{short}: " + ", ".join(f"{names[m]} {picks[m, k][i]}" for m in names) for k, (short, _) in prompts.items())
+        + f"\n\"{rows[i]['question_start']}...\""
+        for i in order
+    ]  # fmt: skip
+    groups = []
+    for k, (short, origin) in prompts.items():
+        panels = [panel(f"right_{k}_{m}", f"{names[m]}: {int(right[m, k].sum()):,} right", right[m, k][order].astype(np.float32),
+                        shape, signed=False, color_max=1.0, cell=12, unit="correct", cellNotes="questions",
+                        note=f"Bright = right, dark = wrong ({origin}). {where}") for m in names]  # fmt: skip
+        if k == "bare":
+            panels.append(panel("focus", f"Phi-3.5 wrong, a medical model right: {int(focus.sum()):,}", focus, shape, signed=False,
+                                color_max=1.0, cell=12, unit="weight", cellNotes="questions",
+                                note=f"Bright = Phi-3.5 misses this question with plain text and MediPhi or MediPhi-Instruct gets it. {where}"))  # fmt: skip
+        groups.append({"name": short, "kind": "attention", "panels": panels})
+
+    # the prompts themselves, with placeholders instead of a question
+    tokenizer = models.load_tokenizer("phi")
+    example = {"id": "example", "question": "{question}", "answer": "A",
+               "options": {letter: f"{{option {letter}}}" for letter in medqa.LETTERS}}  # fmt: skip
+    bare_text = medqa.build_prompt(tokenizer, example, "bare")
+    texts = {"title": "The three prompts", "blocks": [
+        {"label": "Plain text (lm-evaluation-harness format; reproduces the paper)", "text": bare_text},
+        {"label": "Plain text in the chat template", "text": tokenizer.apply_chat_template(
+            [{"role": "user", "content": bare_text}], tokenize=False, add_generation_prompt=True)},
+        {"label": "Chat prompt with an instruction line", "text": medqa.build_prompt(tokenizer, example, "chat")},
+    ]}  # fmt: skip
+
+    def counts(k: str) -> str:
+        return ", ".join(
+            f"{names[m]} {int(right[m, k].sum()):,} ({100 * right[m, k].mean():.2f} %)" for m in names
+        )
+
+    missed = focus > 0
+    phi_chat = right["phi", "chat"][order]
+    instruct_only = np.array([not flags[i][0] and flags[i][2] for i in order])
+    manifest = {
+        "id": "exp04_medqa_prompts",
+        "title": "MedQA baseline: the paper's numbers, and what the prompt changes",
+        "subtitle": f"EXP-04: Phi-3.5, MediPhi and MediPhi-Instruct on the {n:,} MedQA test questions under three prompts",
+        "family": "Phi-3.5 vs MediPhi",
+        "maxRowWidth": 2400,
+        "facts": [
+            ("Paper (Corbeil et al. 2025, appendix Table 13): Phi-3.5 48.6 %, MediPhi 49.1 %, MediPhi-Instruct 54.8 %. "
+             "The paper gives no prompt for these numbers."),
+            f"Plain text, right of {n:,}: {counts('bare')}. This reproduces the paper.",
+            f"Plain text in the chat template: {counts('template')}.",
+            f"Chat prompt with an instruction line: {counts('chat')}. The three models tie.",
+            (f"With plain text, Phi-3.5 misses {int(missed.sum()):,} questions that a medical model gets right. Phi-3.5 answers "
+             f"{int(phi_chat[missed].sum()):,} of them correctly under the chat prompt."),
+            (f"MediPhi-Instruct gets {int(instruct_only.sum()):,} questions that Phi-3.5 misses with plain text; Phi-3.5 "
+             f"answers {int(phi_chat[instruct_only].sum()):,} of those correctly under the chat prompt."),
+            ("Question grids: one cell per question, in the same order everywhere. First the questions all three models get "
+             "right with plain text, then those Phi-3.5 gets and a medical model misses, then those Phi-3.5 misses and a "
+             "medical model gets, last those nobody gets. Hover a cell to see the question and what each model picks."),
+        ],
+        "texts": texts,
+        "cellNotes": notes,
+        "colorNote": ("Accuracy: from the darkest to the brightest blue over the range of the table, not from zero. Lead: red = "
+                      "ahead of Phi-3.5, blue = behind. Question grids: bright = right, dark = wrong, hatched = no question."),
+        "layers": [
+            {"name": "Accuracy by prompt (rows) and model (columns)",
+             "groups": [{"name": "Paper vs ours", "kind": "attention", "panels": board}]},
+            {"name": "Which model gets each question right (one cell per question)", "groups": groups},
+        ],
+    }  # fmt: skip
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    print("wrote", folder, f"{sum(f.stat().st_size for f in folder.iterdir()) / 1e6:.2f} MB")
+    for fact in manifest["facts"]:
+        print("  -", fact)
+
+
 def write_index() -> None:
     entries = []
     for manifest_path in sorted(DATA.glob("*/manifest.json")):
@@ -956,6 +1111,7 @@ def main() -> None:
         "looping": export_looping,
         "exp06": export_exp06,
         "exp05c": export_exp05c,
+        "exp04": export_exp04,
     }
     parser.add_argument("what", nargs="+", choices=list(exporters))
     args = parser.parse_args()

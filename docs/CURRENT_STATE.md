@@ -1,6 +1,6 @@
 # Current State
 
-Checkpoint written 2026-11-23 17:10 (session 01, still in progress). Detailed log: `vault/sessions/2026-11-21 Session 01.md`.
+Checkpoint written 2026-11-29 01:00 (session 01, still in progress). Detailed log: `vault/sessions/2026-11-21 Session 01.md`.
 
 ## Objective
 
@@ -73,9 +73,10 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 
 ## Verification
 
-- `ruff check wsp experiments tests` clean; `pytest tests` 27 passed (2026-11-23 17:10).
+- `ruff check wsp experiments tests` clean; `pytest tests` 27 passed (2026-11-29).
 - `python tests/integration_lab.py <scratch>` passes on the real Phi-3.5 weights.
-- Viewer builds (`npm run build --prefix viz`) and was checked in the browser for all nine datasets.
+- Viewer builds (`npm run build --prefix viz`) and was checked in the browser for all ten datasets (the tenth,
+  `exp04_medqa_prompts`, added 2026-11-29).
 
 ## Open Issues
 
