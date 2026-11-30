@@ -77,6 +77,9 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 - `python tests/integration_lab.py <scratch>` passes on the real Phi-3.5 weights.
 - Viewer builds (`npm run build --prefix viz`) and was checked in the browser for all ten datasets (the tenth,
   `exp04_medqa_prompts`, added 2026-11-29).
+- The viewer is hosted at https://kevinyjn1.github.io/med_wsp/ (GitHub Pages, `gh-pages` branch, since
+  2026-11-30; asked for by the researcher). Update with `scripts/deploy_viewer.sh`. Checked: all files load and
+  the page renders in Chrome with no console errors.
 
 ## Open Issues
 

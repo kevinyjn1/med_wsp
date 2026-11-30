@@ -15,6 +15,18 @@ npm run dev --prefix viz                   # http://localhost:5173
 `viz/public/data/` is not in git; the exporter rebuilds it from `external/lm_understand-logs` (MIT's released
 networks) and from `experiments/*/processed/`.
 
+## Hosted copy
+
+https://kevinyjn1.github.io/med_wsp/ (GitHub Pages, served from the `gh-pages` branch; add `?d=<dataset id>` to
+open one dataset, for example `?d=exp04_medqa_prompts`). To update it after exporting data:
+
+```bash
+scripts/deploy_viewer.sh
+```
+
+The script builds the site and replaces the `gh-pages` branch with the built files and the exported data (about
+40 MB). The build uses relative paths (`base: "./"` in `vite.config.js`), so it works from that sub-folder.
+
 ## Datasets
 
 | Id | What it shows |

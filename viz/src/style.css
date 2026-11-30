@@ -35,6 +35,8 @@ body { display: grid; grid-template-columns: 340px 1fr; overflow: hidden; font-s
   overflow-wrap: anywhere;
 }
 #sidebar footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px solid var(--hairline); padding-top: 12px; }
+#sidebar footer .sources { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+#sidebar footer a { color: var(--ink-2); }
 kbd { border: 1px solid var(--axis); border-radius: 4px; padding: 0 4px; font: inherit; color: var(--ink-2); }
 
 .field { display: grid; gap: 6px; }

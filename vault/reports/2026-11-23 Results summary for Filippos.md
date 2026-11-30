@@ -10,6 +10,9 @@ Everything below is a factual record of runs made between 2026-11-21 and 2026-11
 Astra driven through Codex. None of it has been reviewed yet. Exact protocols, numbers and limits are in the
 linked results files.
 
+**Interactive viewer:** https://kevinyjn1.github.io/med_wsp/?d=exp04_medqa_prompts (pick other experiments from
+the Dataset menu; hover a cell for details).
+
 **Short version.** MediPhi-Instruct's MedQA advantage over Phi-3.5 exists only when the question is given as
 plain text without the chat template. Astra located it in the early layers and built a partial weight transfer,
 but withdrew it by its own rule; on the test split that transfer gains 2.3 points in the plain-text format and
