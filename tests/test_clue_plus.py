@@ -41,3 +41,18 @@ def test_paper_scores_cover_the_three_models_for_every_task():
 
 def test_free_disk_is_a_positive_number():
     assert machine.free_disk_gb() > 0
+
+
+def test_a_cut_off_last_answer_is_dropped_and_removed_from_the_file(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "exp08_run", clue_plus.REPO / "experiments" / "exp_08_clue_plus" / "run.py"
+    )
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    path = tmp_path / "answers.jsonl"
+    path.write_text('{"id": "a", "output": "1"}\n{"id": "b", "outp')
+    assert run.answered(path) == [{"id": "a", "output": "1"}]
+    assert path.read_text() == '{"id": "a", "output": "1"}\n'
+    assert run.answered(tmp_path / "missing.jsonl") == []

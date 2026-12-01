@@ -2,16 +2,21 @@
 
 The Mac drains its battery under a GPU job and macOS sleeps when it is empty, and a full disk leaves no room for
 swap. A job calls `wait_for_ac_power` between units of work, so it pauses on battery and continues by itself when
-the charger is back, and `require_free_disk` before it starts something large.
+the charger is back, `require_free_disk` before it starts something large, and `stop_when_disk_is_low` once, so
+that it ends itself before the disk is full.
 """
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
+
+DISK_LOW_EXIT_CODE = 75  # EX_TEMPFAIL: free disk space and start the job again
 
 
 def on_ac_power() -> bool:
@@ -50,6 +55,26 @@ def free_disk_gb(path: Path | str | None = None) -> float:
 def require_free_disk(min_gb: float, path: Path | str | None = None) -> None:
     free = free_disk_gb(path)
     if free < min_gb:
-        raise SystemExit(
-            f"only {free:.1f} GB free on disk, {min_gb:.0f} GB needed: free space and start again"
+        raise SystemExit(f"only {free:.1f} GB free on disk, {min_gb:g} GB needed: free space and start again")
+
+
+def stop_when_disk_is_low(floor_gb: float, path: Path | str | None = None, poll_seconds: float = 0.5) -> None:
+    """Watch the disk from a background thread and end this process at once when less than `floor_gb` is free.
+
+    A model that does not fit in memory pushes other programs into swap, and swap grows on the same disk until
+    it is full. Ending the process is the only thing that stops that growth, so this does not wait for the job
+    to reach a safe point: the job must be one that resumes from its output files. Swap has grown by 0.5 GB per
+    second on this machine, so the disk ends up to 1 GB under the floor: choose the floor with that in mind.
+    """
+
+    def watch() -> None:
+        while free_disk_gb(path) >= floor_gb:
+            time.sleep(poll_seconds)
+        print(
+            f"[{time.strftime('%H:%M:%S')}] only {free_disk_gb(path):.1f} GB free on disk (floor {floor_gb:g} GB): "
+            "stopping. Free space and start again; the run resumes.",
+            flush=True,
         )
+        os._exit(DISK_LOW_EXIT_CODE)
+
+    threading.Thread(target=watch, name="disk-guard", daemon=True).start()

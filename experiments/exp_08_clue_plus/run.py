@@ -5,7 +5,8 @@ MediPhi, 43.4 for MediPhi-Instruct). Three of the tasks need no credentialed dat
 and MedConceptsQA ICD10CM. This script runs them with greedy decoding in the models' chat format and compares the
 scores with the paper's. Tasks, prompts and metrics are in `wsp/clue_plus.py`.
 
-A run resumes from its output files, pauses while the machine is on battery, and takes the GPU lock per batch.
+A run resumes from its output files, pauses while the machine is on battery, ends itself when the disk runs low,
+and takes the GPU lock per batch.
 
 Usage:
     python experiments/exp_08_clue_plus/run.py --models phi mediphi mediphi_instruct --tasks medec icd10cm meqsum
@@ -27,13 +28,29 @@ import torch
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from wsp import clue_plus, machine, medqa, models
+from wsp import clue_plus, machine, models
 from wsp.gpu_lock import gpu_lock
 
 OUT = Path(__file__).resolve().parent / "processed"
 TASKS = ("medec", "icd10cm", "meqsum")
 # new tokens allowed per answer, and prompts per batch (MeQSum: 512 as in CLUE; the others answer in one token or two)
 SETTINGS = {"medec": (8, 8), "icd10cm": (4, 16), "meqsum": (512, 8)}
+# Free disk space in GB. On a Mac that is already swapping, loading one 7.6 GB model has grown swap, which lives
+# on the same disk, by 9 GB in 20 seconds (2026-12-01). Whether a load does that depends on the memory other
+# programs hold at that moment, so the run does not try to predict it: it ends itself at the floor and resumes
+# from its output files when it is started again.
+DISK_TO_START, DISK_FLOOR = 4.0, 2.5
+
+
+def answered(path: Path) -> list[dict]:
+    """The answers saved so far. A last line cut off by a stopped run is removed from the file."""
+    if not path.exists():
+        return []
+    text = path.read_text()
+    complete = text[: text.rfind("\n") + 1]
+    if complete != text:
+        path.write_text(complete)
+    return [json.loads(line) for line in complete.splitlines() if line.strip()]
 
 
 def examples_of(task: str, icd_sample: int) -> list[dict]:
@@ -49,7 +66,7 @@ def generate(
     model, tokenizer, examples: list[dict], task: str, path: Path, label: str, on_battery: bool = False
 ) -> None:
     """Greedy answers for every example not yet in `path`, appended batch by batch."""
-    done = {row["id"] for row in medqa.load_jsonl(path)} if path.exists() else set()
+    done = {row["id"] for row in answered(path)}
     todo = [e for e in examples if e["id"] not in done]
     max_new_tokens, batch_size = SETTINGS[task]
     prompts = {
@@ -134,8 +151,7 @@ def summarize(tag: str) -> dict:
     for task in TASKS:
         for name in models.MODEL_IDS:
             path = OUT / f"{task}_{name}{tag}.jsonl"
-            if path.exists():
-                rows = medqa.load_jsonl(path)
+            if rows := answered(path):
                 summary.setdefault(task, {})[name] = score(task, rows) | {
                     "paper": clue_plus.PAPER[task][name]
                 }
@@ -161,9 +177,8 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     tag = f"_limit{args.limit}" if args.limit else ""
     if not args.score_only:
-        # Loading a 7.6 GB model on this Mac has pushed 5 GB of other programs' memory into swap, which lives on
-        # the same disk: with less than this free, the disk fills up.
-        machine.require_free_disk(12)
+        machine.require_free_disk(DISK_TO_START)
+        machine.stop_when_disk_is_low(DISK_FLOOR)
         data = {task: examples_of(task, args.icd_sample) for task in args.tasks}
         if args.limit:
             # evenly spread, so an ICD10CM smoke test touches all three levels

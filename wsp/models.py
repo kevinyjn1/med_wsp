@@ -57,9 +57,14 @@ def load_model(name: str, dtype: torch.dtype = torch.float16, eager_attention: b
     Eager attention can return attention weights and is what all single-pass scoring in this project uses.
     For generation pass `eager_attention=False`: the eager path materializes every attention matrix at every
     step, which made a batched 512-token generation grow to 21 GB on MPS.
+
+    `device_map` sends the weights to the device one tensor at a time. Loading on the CPU and moving the whole
+    model afterwards (`.to(device)`) holds the converted copy and the device copy at once: for a 7.6 GB model
+    that took more than 15 GB within ten seconds on a 36 GB Mac and filled the disk with swap (2026-12-01).
+    Both ways give the same weights (logits equal bit for bit on Qwen3.5-0.8B).
     """
     model = AutoModelForCausalLM.from_pretrained(
         snapshot_dir(MODEL_IDS.get(name, name)), dtype=dtype, trust_remote_code=False,
-        attn_implementation="eager" if eager_attention else "sdpa",
+        attn_implementation="eager" if eager_attention else "sdpa", device_map={"": str(device())},
     )  # fmt: skip
-    return model.to(device()).eval().requires_grad_(False)
+    return model.eval().requires_grad_(False)

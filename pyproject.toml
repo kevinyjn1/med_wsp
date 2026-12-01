@@ -35,7 +35,8 @@ package = false
 [tool.ruff]
 line-length = 110
 # experiments/*/raw holds run logs (Astra's replies contain Python blocks); they are records and must never be reformatted.
-extend-exclude = ["external", ".claude", "paper/vendor", "experiments/*/raw"]
+# vault holds notes whose code blocks are illustrations (pseudo-code with aligned comments), not project code.
+extend-exclude = ["external", ".claude", "paper/vendor", "experiments/*/raw", "vault"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
