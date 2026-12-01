@@ -1,0 +1,43 @@
+"""The pure parts of the CLUE+ tasks: chat layout and answer parsing (no data download, no model)."""
+
+from wsp import clue_plus, machine
+
+
+def test_chat_has_system_then_shots_then_the_example():
+    chat = clue_plus.build_chat("be brief", [("q1", "a1"), ("q2", "a2")], "q3")
+    assert [turn["role"] for turn in chat] == ["system", "user", "assistant", "user", "assistant", "user"]
+    assert [turn["content"] for turn in chat] == ["be brief", "q1", "a1", "q2", "a2", "q3"]
+
+
+def test_chat_without_system_prompt_starts_with_a_user_turn():
+    assert clue_plus.build_chat(None, [], "q")[0] == {"role": "user", "content": "q"}
+
+
+def test_sentence_id_is_the_first_integer_and_may_be_minus_one():
+    assert clue_plus.parse_sentence_id("7") == 7
+    assert clue_plus.parse_sentence_id(" -1") == -1
+    assert clue_plus.parse_sentence_id("output:12 because the dose is wrong, see sentence 3") == 12
+    assert clue_plus.parse_sentence_id("No error found.") is None
+
+
+def test_letter_must_stand_alone_at_the_start():
+    assert clue_plus.parse_letter("B") == "B"
+    assert clue_plus.parse_letter(" (C) Mucinosis") == "C"
+    assert clue_plus.parse_letter("D. Other fracture") == "D"
+    assert clue_plus.parse_letter("Answer: A") is None  # the model was asked for the letter only
+    assert clue_plus.parse_letter("Because") is None  # a word that starts with B is not the option B
+    assert clue_plus.parse_letter("E") is None
+
+
+def test_medec_prompt_names_both_answers():
+    assert "return only the Sentence ID" in clue_plus.MEDEC_SYSTEM
+    assert 'return "-1"' in clue_plus.MEDEC_SYSTEM
+
+
+def test_paper_scores_cover_the_three_models_for_every_task():
+    for task, scores in clue_plus.PAPER.items():
+        assert set(scores) == {"phi", "mediphi", "mediphi_instruct"}, task
+
+
+def test_free_disk_is_a_positive_number():
+    assert machine.free_disk_gb() > 0

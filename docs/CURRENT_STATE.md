@@ -1,6 +1,6 @@
 # Current State
 
-Checkpoint written 2026-11-29 01:00 (session 01, still in progress). Detailed log: `vault/sessions/2026-11-21 Session 01.md`.
+Checkpoint written 2026-12-01 (session 01, still in progress). Detailed log: `vault/sessions/2026-11-21 Session 01.md`.
 
 ## Objective
 
@@ -73,7 +73,7 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 
 ## Verification
 
-- `ruff check wsp experiments tests` clean; `pytest tests` 27 passed (2026-11-29).
+- `ruff check wsp experiments tests` clean; `pytest tests` 34 passed (2026-12-01).
 - `python tests/integration_lab.py <scratch>` passes on the real Phi-3.5 weights.
 - Viewer builds (`npm run build --prefix viz`) and was checked in the browser for all ten datasets (the tenth,
   `exp04_medqa_prompts`, added 2026-11-29).
@@ -89,6 +89,9 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 - Memory: keep GPU jobs behind the locks in `wsp/gpu_lock.py` (`batch` for single-model sweeps, default `gpu` for
   lab passes; a job that loads two models takes both, `batch` first). Take a lock per unit of work (one
   configuration, one question), not for a whole sweep, so a lab pass can run in between.
+- Disk and memory: the 926 GB disk is nearly full and the Mac swaps heavily (25 GB of swap on 2026-12-01).
+  Loading one model pushed free disk space from 5 GB to 0.3 GB. `wsp/machine.py` holds the guards: a job waits for
+  mains power and refuses to start below a free-disk limit.
 - Power: the Mac is on a 65 W adapter and these jobs draw more, so the battery drains while plugged in and macOS
   sleeps when it is empty. Jobs now hold a no-sleep assertion on AC power (`wsp/keep_awake.py`), which does not
   help once the battery is empty. A closed lid always sleeps.
@@ -107,6 +110,9 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 ## Next
 
 1. Nothing is running. All queued runs and both Astra sessions on Phi-3.5 are finished and written up.
+   EXP-08 (the open CLUE+ tasks: MEDEC, ICD10CM, MeQSum) is built and smoke-tested but has no scores: start it
+   with `python experiments/exp_08_clue_plus/run.py` once the Mac is on mains power and has 12 GB of free disk
+   (a restart clears about 25 GB of swap). It resumes from its output files.
 2. Where to run next: the researcher has a SLURM cluster account (login node reachable only with a password,
    so not from this session). Status pasted by the researcher on 2026-11-23: it has GPU nodes with 8 x H100 80 GB,
    4 x RTX A6000 48 GB + 6 x RTX 2080 Ti, 4 x Titan Xp and 1 x GTX 1080 (7-day time limit), but none of them is
