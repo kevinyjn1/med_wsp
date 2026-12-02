@@ -4,19 +4,36 @@ date: 2026-11-23
 tags: [report, summary]
 ---
 
-# Results so far - summary for Filippos (2026-11-23)
+# Results so far - summary for Filippos (2026-11-23, updated 2026-12-01)
 
-Everything below is a factual record of runs made between 2026-11-21 and 2026-11-23 on one MacBook, with GPT-6
+Everything below is a factual record of runs made between 2026-11-21 and 2026-12-01 on one MacBook, with GPT-6
 Astra driven through Codex. None of it has been reviewed yet. Exact protocols, numbers and limits are in the
 linked results files.
 
-**Interactive viewer:** https://kevinyjn1.github.io/med_wsp/?d=exp04_medqa_prompts (pick other experiments from
-the Dataset menu; hover a cell for details).
+**Interactive viewer:** https://kevinyjn1.github.io/med_wsp/?d=exp08_clue_plus (CLUE+ tasks) and
+https://kevinyjn1.github.io/med_wsp/?d=exp04_medqa_prompts (MedQA). Pick other experiments from the Dataset menu;
+hover a cell for details.
 
-**Short version.** MediPhi-Instruct's MedQA advantage over Phi-3.5 exists only when the question is given as
-plain text without the chat template. Astra located it in the early layers and built a partial weight transfer,
-but withdrew it by its own rule; on the test split that transfer gains 2.3 points in the plain-text format and
-loses 0.9 in the chat format. The no-donor editing session and the layer-looping scan found no reliable gain.
+## Short version
+1. **MedQA shows no real gap.** We reproduce the MediPhi paper's MedQA numbers, but MediPhi-Instruct's 6-point
+   lead over Phi-3.5 exists only when the question is given as plain text. In the chat format the three models
+   score 56 to 57 %.
+2. **CLUE+, the paper's main benchmark, does show a gap in the chat format** (new, 2026-12-01). On the three
+   tasks with public data (scores from 0 to 100, the paper's score in brackets):
+
+   | Task | Phi-3.5 | MediPhi | MediPhi-Instruct |
+   |---|---|---|---|
+   | ICD-10 codes: pick the description of a diagnosis code (3,000 questions) | 49.4 (49.3) | 55.6 (55.5) | 55.7 (54.9) |
+   | MeQSum: rewrite a patient's question as one short question (997) | 39.0 (36.7) | 40.5 (37.9) | 45.6 (42.8) |
+   | MEDEC: find the sentence with a medical error in a clinical note (597) | 16.9 (14.8) | 15.4 (29.1) | 27.5 (34.4) |
+
+   ICD-10 matches the paper, and both medical models lead Phi-3.5 by 6 points. MeQSum reproduces the paper's
+   gaps. MEDEC reproduces only in part.
+3. **Weight transfer so far (MedQA, plain text).** Astra located the plain-text advantage in the early layers and
+   built a partial transfer (4 % of the weights), but withdrew it by its own rule: on the test split it gains
+   2.3 points with plain text and loses 0.9 in the chat format. Editing without a donor and layer looping found
+   no reliable gain.
+4. **Question for you:** should the locate-and-transfer work move from MedQA to the ICD-10 questions?
 
 ## 1. Is there a gap to explain? (EXP-04, MedQA test, 1,273 questions)
 
@@ -96,7 +113,25 @@ Astra's own task prompts (about 13,000 and 10,000 characters) are in the repo:
 [donor session](../../experiments/exp_05_medical_circuit/raw/transfer1/message.txt),
 [no-donor session](../../experiments/exp_06_failure_guided_editing/raw/run1/message.txt).
 
-## 2. Main direction: locate and transfer (EXP-05; donor MediPhi-Instruct, bare prompt)
+## 2. Is there a gap in the chat format? (EXP-08, three CLUE+ tasks, 2026-12-01)
+CLUE+ is the paper's benchmark of 12 clinical tasks. Three have public data and were run in the models' chat
+format with greedy decoding. Lead = the medical model's score minus Phi-3.5's on the same examples, in points,
+with its standard error; the paper's lead is in brackets.
+
+| Task | Lead of MediPhi | Lead of MediPhi-Instruct |
+|---|---|---|
+| ICD-10 codes (MedConceptsQA ICD10CM), 3,000 questions | +6.17, SE 0.61 (+6.2) | +6.27, SE 0.68 (+5.6) |
+| MeQSum, 997 questions | +1.48, SE 0.26 (+1.2) | +6.53, SE 0.41 (+6.1) |
+| MEDEC, 597 notes | -1.51, SE 0.90 (+14.3) | +10.55, SE 1.54 (+19.6) |
+
+- ICD-10: MediPhi answers 263 questions correctly that Phi-3.5 misses and misses 78 that Phi-3.5 gets. It leads
+  at every difficulty level (easy 74.4 against 67.8 %, medium 43.8 against 39.3 %, hard 48.5 against 41.1 %).
+- MeQSum: our three scores are 2.3 to 2.8 points above the paper's; the gaps between the models match.
+- MEDEC: the models almost never answer "no error" (Phi-3.5 4 times, MediPhi 13, MediPhi-Instruct once, in 597
+  notes of which 286 contain none). On the 311 notes with an error they name the right sentence in 31.8 %,
+  28.0 % and 52.7 %.
+
+## 3. Main direction: locate and transfer (EXP-05; donor MediPhi-Instruct, bare prompt)
 - **Where it lives.** Giving Phi-3.5 the donor's residual stream after layer 10 (or later) makes its remaining
   layers reproduce the donor's answers (97 to 105 % of the margin difference on 60 questions only the donor gets
   right). No single layer's weights carry it: the largest single-layer swap gives 8 % of the effect. What helps
@@ -118,17 +153,17 @@ Astra's own task prompts (about 13,000 and 10,000 characters) are in the repo:
   points (SE 1.50); on the others: -0.92 (SE 1.61). Astra reads this as better prompt handling, not new medical
   knowledge.
 
-## 3. Experiment 1: failure-guided editing without a donor (EXP-06)
+## 4. Experiment 1: failure-guided editing without a donor (EXP-06)
 Astra kept no edit; test accuracy stayed at 57.19 %. Its best candidate, one MLP unit in layer 26, gained +1.95
 points on the 512 questions used to choose it and +0.68 (SE 0.54) on 1,024 untouched ones. It found that Phi-3.5
 answers A too rarely (recall 49 % for A, 63 to 66 % for B, C, D); correcting that did not raise accuracy.
 
-## 4. Experiment 2: training-free layer looping (EXP-07)
+## 5. Experiment 2: training-free layer looping (EXP-07)
 28 configurations on 600 dev questions, chat prompt. None improves accuracy at p < 0.05. Best: the damped rule
 (Chen et al.) on layers 10 to 13, +1.83 points (p = 0.19), mean margin +0.63 (SE 0.19). Plain repetition of
 early layers costs 3.8 to 7.0 points. The follow-up sweep around layers 10 to 13 has not been run.
 
-## 5. MIT replication
+## 6. MIT replication
 - Experiment 3: replicated. Corpus identified in 6 of 6 Astra conversations; all 10 copying heads found; one
   head over-called in two conversations.
 - Experiment 8: MIT's Qwen3.5-0.8B edit rebuilt bit for bit. Scaled-down check (48 GSM8K problems, half MIT's
@@ -145,15 +180,22 @@ early layers costs 3.8 to 7.0 points. The follow-up sweep around layers 10 to 13
   nor in the model cards, nor in any released code; the bare format is our inference from the match in numbers.
 - The model card recommends the instruction in the system role. Our chat prompt has it in the user turn, and a
   system-role variant has not been scored.
+- CLUE+ (EXP-08): 3 of the 12 tasks, one run each. MEDEC is scored on the public part of the test set only (597
+  of the paper's 925 notes), and the paper lists "2 few-shots" for it, which we took to be the two worked
+  examples inside its system prompt. ICD-10 uses 1,000 sampled questions per difficulty level, and the paper
+  prints no prompt for it. Five tasks need PhysioNet credentials, two use question sets the authors have not
+  released.
 
 ## Questions for you
-1. Is the bare-prompt gap still the right target, given that it disappears with the chat template? Or should we
-   move to a benchmark or donor with an advantage under the chat prompt?
+1. Should the target move from MedQA to the ICD-10 questions? There MediPhi leads Phi-3.5 by 6.2 points (SE 0.6)
+   in the chat format, the paper's numbers reproduce, and the answer is one letter as in MedQA, so the scoring
+   and patching approach of EXP-05 carries over.
 2. Is it worth spending runs on the controls for the transfer and on the layer 10 to 13 follow-up?
 3. Compute: everything ran on a laptop. Larger sessions and MIT's full evaluation need a GPU machine.
 
 ## Where things are
 - Results files: [EXP-04](../../experiments/exp_04_medqa_baseline/RESULTS.md),
+  [EXP-08](../../experiments/exp_08_clue_plus/RESULTS.md),
   [EXP-05b](../../experiments/exp_05_medical_circuit/RESULTS.md),
   [EXP-05c](../../experiments/exp_05_medical_circuit/RESULTS_05c.md),
   [EXP-06](../../experiments/exp_06_failure_guided_editing/RESULTS.md),

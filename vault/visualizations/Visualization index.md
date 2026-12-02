@@ -6,7 +6,7 @@ tags: [visualization]
 # Visualization index
 
 All interactive views live in the viewer under `viz/` (see `viz/README.md`): run
-`python -m wsp.viz_export mit3 mit8 weightdiff exp06 interventions looping exp05c exp04`, then `npm run dev --prefix viz`, and open http://localhost:5173.
+`python -m wsp.viz_export mit3 mit8 weightdiff exp06 interventions looping exp05c exp04 exp08`, then `npm run dev --prefix viz`, and open http://localhost:5173.
 
 ## MIT experiment 3: the blocks Astra read
 Datasets `mit3_python`, `mit3_romaji`, `mit3_english`. Each of the four blocks shows LayerNorm gains, W_q,
@@ -99,6 +99,26 @@ The same counts as a diagram, made by `experiments/exp_04_medqa_baseline/contras
 ![[exp04_venn_plain_text.png]]
 
 Source: [[EXP-04 MedQA baseline - Phi-3.5 vs MediPhi]].
+
+## EXP-08: three CLUE+ tasks, the paper's scores and ours
+Dataset `exp08_clue_plus`. Five levels; the prompts are printed in the sidebar.
+
+![[viz_exp08_scores.jpg]]
+Scores from 0 to 100 for MEDEC, the ICD-10 code questions and MeQSum. In each table the paper's row is above
+ours and the columns are the three models; our cells also give the count behind the score.
+
+![[viz_exp08_lead.jpg]]
+The lead of MediPhi and MediPhi-Instruct over Phi-3.5 in points, rows = tasks. Left the paper's, right ours with
+the standard error of the paired difference. The ICD-10 and MeQSum rows match; the MEDEC row does not.
+
+![[viz_exp08_icd_questions.jpg]]
+One cell per ICD-10 question, a row of grids per difficulty level, the same question at the same position for
+every model. Questions with the same right/wrong pattern across the models sit together, so the band the
+medical models get and Phi-3.5 misses shows as the extra bright rows in the second and third grid. Hovering a
+cell shows the question, the correct letter and each model's answer. MEDEC and MeQSum have the same kind of
+level (MeQSum: the score of each answer, and each medical model's score minus Phi-3.5's).
+
+Source: [[EXP-08 CLUE+ open tasks]].
 
 ## EXP-05c: the weight transfer Astra built and withdrew
 Dataset `exp05c_transfer_transfer1`. Three levels.

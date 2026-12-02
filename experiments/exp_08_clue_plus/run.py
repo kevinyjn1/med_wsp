@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 import time
@@ -24,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.stats import binomtest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
@@ -107,59 +109,124 @@ def generate(
             )
 
 
-def score(task: str, rows: list[dict]) -> dict:
+def example_scores(task: str, rows: list[dict]) -> dict[str, list]:
+    """Per example: "score" on a 0-1 scale (what the task's score averages) and what that score is made of."""
+    if task == "meqsum":
+        metrics = clue_plus.meqsum_scores([r["output"] for r in rows], [r["reference"] for r in rows])
+        return metrics | {"score": [float(x) for x in np.mean(list(metrics.values()), axis=0)]}
+    parse = clue_plus.parse_sentence_id if task == "medec" else clue_plus.parse_letter
+    answer = [parse(r["output"]) for r in rows]
+    return {"answer": answer, "score": [float(a == r["gold"]) for a, r in zip(answer, rows, strict=True)]}
+
+
+def mean_and_error(values, strata: list | None = None) -> tuple[float, float]:
+    """Mean and its standard error. With strata: the mean of the strata's means, every stratum counting equally."""
+    values = np.asarray(values, float)
+    if strata is None:
+        return float(values.mean()), float(values.std(ddof=1) / np.sqrt(len(values)))
+    groups = [values[np.array(strata) == stratum] for stratum in dict.fromkeys(strata)]
+    spread = np.sqrt(sum(group.var(ddof=1) / len(group) for group in groups)) / len(groups)
+    return float(np.mean([group.mean() for group in groups])), float(spread)
+
+
+def strata_of(task: str, rows: list[dict]) -> list | None:
+    """ICD10CM is scored as the average over its three difficulty levels; the other tasks over their examples."""
+    return [r["level"] for r in rows] if task == "icd10cm" else None
+
+
+def score(task: str, rows: list[dict], values: dict[str, list]) -> dict:
     """The task's score on a 0-100 scale as the paper reports it, with its parts and a standard error."""
-    n = len(rows)
+    mean, error = mean_and_error(values["score"], strata_of(task, rows))
+    result = {"n": len(rows), "score": 100 * mean, "standard_error": 100 * error}
+    hit = np.array(values["score"])
     if task == "medec":
-        predicted = [clue_plus.parse_sentence_id(r["output"]) for r in rows]
-        hit = np.array([p == r["gold"] for p, r in zip(predicted, rows, strict=True)], float)
-        flag = np.array(
-            [(p is not None and p >= 0) == (r["gold"] >= 0) for p, r in zip(predicted, rows, strict=True)],
-            float,
-        )
+        answer = values["answer"]
         with_error = np.array([r["gold"] >= 0 for r in rows])
-        return {
-            "n": n, "score": 100 * hit.mean(), "standard_error": 100 * hit.std(ddof=1) / np.sqrt(n),
-            "correct": int(hit.sum()), "unparsed": sum(p is None for p in predicted),
-            "says_no_error": sum(p == -1 for p in predicted),
-            "accuracy_on_texts_with_an_error": 100 * hit[with_error].mean(), "texts_with_an_error": int(with_error.sum()),
-            "accuracy_on_texts_without_error": 100 * hit[~with_error].mean(),
-            "error_detected_or_absence_recognized": 100 * flag.mean(),
+        flag = [(a is not None and a >= 0) == (r["gold"] >= 0) for a, r in zip(answer, rows, strict=True)]
+        return result | {
+            "correct": int(hit.sum()), "unparsed": sum(a is None for a in answer),
+            "says_no_error": sum(a == -1 for a in answer),
+            "accuracy_on_texts_with_an_error": 100 * float(hit[with_error].mean()),
+            "texts_with_an_error": int(with_error.sum()),
+            "accuracy_on_texts_without_error": 100 * float(hit[~with_error].mean()),
+            "error_detected_or_absence_recognized": 100 * float(np.mean(flag)),
         }  # fmt: skip
     if task == "icd10cm":
-        hit = np.array([clue_plus.parse_letter(r["output"]) == r["gold"] for r in rows], float)
         levels = {level: hit[[r["level"] == level for r in rows]] for level in clue_plus.ICD10CM_LEVELS}
-        by_level = {level: 100 * values.mean() for level, values in levels.items()}
-        spread = np.sqrt(sum(values.var(ddof=1) / len(values) for values in levels.values())) / len(levels)
-        return {
-            "n": n, "score": float(np.mean(list(by_level.values()))), "standard_error": 100 * float(spread),
-            "by_level": by_level, "per_level": {level: len(values) for level, values in levels.items()},
-            "unparsed": sum(clue_plus.parse_letter(r["output"]) is None for r in rows),
+        return result | {
+            "correct": int(hit.sum()), "unparsed": sum(a is None for a in values["answer"]),
+            "by_level": {level: 100 * float(of_level.mean()) for level, of_level in levels.items()},
+            "per_level": {level: len(of_level) for level, of_level in levels.items()},
         }  # fmt: skip
-    metrics = clue_plus.meqsum_scores([r["output"] for r in rows], [r["reference"] for r in rows])
-    per_example = np.mean([metrics[k] for k in metrics], axis=0)
-    return {
-        "n": n, "score": 100 * float(per_example.mean()), "standard_error": 100 * float(per_example.std(ddof=1) / np.sqrt(n)),
-        "metrics": {k: 100 * float(np.mean(v)) for k, v in metrics.items()},
+    return result | {
+        "metrics": {k: 100 * float(np.mean(v)) for k, v in values.items() if k != "score"},
         "mean_new_tokens": float(np.mean([r["new_tokens"] for r in rows])),
         "hit_token_limit": sum(r["new_tokens"] >= SETTINGS["meqsum"][0] for r in rows),
     }  # fmt: skip
 
 
-def summarize(tag: str) -> dict:
+def against_base(task: str, rows: list[dict], base: list[float], other: list[float]) -> dict:
+    """A model's score minus the base model's on the same examples, with the standard error of that difference."""
+    difference = np.array(other) - np.array(base)
+    mean, error = mean_and_error(difference, strata_of(task, rows))
+    result = {"difference": 100 * mean, "standard_error": 100 * error}
+    if task != "meqsum":  # right or wrong per example: how many examples change sides
+        gained, lost = int((difference > 0).sum()), int((difference < 0).sum())
+        p = float(binomtest(gained, gained + lost, 0.5).pvalue) if gained + lost else 1.0
+        result |= {"right_where_base_is_wrong": gained, "wrong_where_base_is_right": lost, "sign_test_p": p}
+    return result
+
+
+def write_table(task: str, tag: str, rows: dict[str, list[dict]], values: dict[str, dict[str, list]]) -> None:
+    """One line per example with every model's answer and score, for the models that answered all examples."""
+    names = list(rows)
+    first = rows[names[0]]
+    given = [k for k in first[0] if k not in ("output", "new_tokens")]  # id, gold or reference, level, ...
+    answer = "answer" if task != "meqsum" else None
+    header = given + [f"{name}_{column}" for name in names for column in ("output", *values[name])]
+    with open(OUT / f"{task}_per_example{tag}.csv", "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        for i, example in enumerate(first):
+            line = [example[k] for k in given]
+            for name in names:
+                line.append(rows[name][i]["output"])
+                line += [
+                    values[name][column][i] if column == answer else round(values[name][column][i], 4)
+                    for column in values[name]
+                ]
+            writer.writerow(line)
+
+
+def summarize(tag: str, base: str = "phi") -> dict:
+    """Scores per task and model, each medical model against the base model, and the per-example tables."""
     summary = {}
     for task in TASKS:
-        for name in models.MODEL_IDS:
-            path = OUT / f"{task}_{name}{tag}.jsonl"
-            if rows := answered(path):
-                summary.setdefault(task, {})[name] = score(task, rows) | {
-                    "paper": clue_plus.PAPER[task][name]
-                }
+        rows = {name: answered(OUT / f"{task}_{name}{tag}.jsonl") for name in models.MODEL_IDS}
+        rows = {name: sorted(of_model, key=lambda r: r["id"]) for name, of_model in rows.items() if of_model}
+        values = {name: example_scores(task, of_model) for name, of_model in rows.items()}
+        for name, of_model in rows.items():
+            summary.setdefault(task, {})[name] = score(task, of_model, values[name]) | {
+                "paper": clue_plus.PAPER[task][name]
+            }
+        ids = {name: [r["id"] for r in of_model] for name, of_model in rows.items()}
+        complete = {name: of_model for name, of_model in rows.items() if ids[name] == ids.get(base)}
+        for name in complete:
+            if name != base:
+                summary[task][name]["against_" + base] = against_base(
+                    task, complete[base], values[base]["score"], values[name]["score"]
+                ) | {"paper_difference": round(clue_plus.PAPER[task][name] - clue_plus.PAPER[task][base], 1)}
+        if complete:
+            write_table(task, tag, complete, values)
     (OUT / f"summary{tag}.json").write_text(json.dumps(summary, indent=1))
     for task, by_model in summary.items():
         for name, result in by_model.items():
-            print(f"{task:<8} {name:<17} n={result['n']:<5} score {result['score']:6.2f} (SE {result['standard_error']:.2f})"
-                  f"   paper {result['paper']}")  # fmt: skip
+            line = (f"{task:<8} {name:<17} n={result['n']:<5} score {result['score']:6.2f} (SE {result['standard_error']:.2f})"
+                    f"   paper {result['paper']}")  # fmt: skip
+            if versus := result.get("against_" + base):
+                line += (f"   against {base}: {versus['difference']:+.2f} (SE {versus['standard_error']:.2f}),"
+                         f" paper {versus['paper_difference']:+.1f}")  # fmt: skip
+            print(line)
     return summary
 
 

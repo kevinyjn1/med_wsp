@@ -15,8 +15,6 @@ import sys
 import time
 from pathlib import Path
 
-import torch
-
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
@@ -57,7 +55,7 @@ def main() -> None:
                               "seconds": round(time.time() - start)}), flush=True)  # fmt: skip
         del model
         gc.collect()
-        torch.mps.empty_cache()
+        models.release_gpu_cache()
 
 
 if __name__ == "__main__":

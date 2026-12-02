@@ -12,6 +12,7 @@ Usage:
     python -m wsp.viz_export exp06         # the single-unit edit Astra tested and rejected (EXP-06 run1)
     python -m wsp.viz_export exp05c        # the donor transfer Astra built and withdrew (EXP-05c transfer1)
     python -m wsp.viz_export exp04         # MedQA baseline: the paper's numbers, three prompts, every question
+    python -m wsp.viz_export exp08         # CLUE+ open tasks: the paper's scores and ours, every example
     python -m wsp.viz_export interventions looping   # EXP-05b patching and swaps, EXP-07 looping scan
 """
 
@@ -1093,6 +1094,253 @@ def export_exp04() -> None:
         print("  -", fact)
 
 
+# ------------------------------------------------------------------------------------- EXP-08: CLUE+
+CLUE_TASKS = {  # key -> (name, what the model has to do, what one example is called)
+    "medec": (
+        "MEDEC",
+        "find the sentence with a medical error in a clinical note, or say there is none",
+        "notes",
+    ),
+    "icd10cm": ("ICD-10 codes", "pick the description of a diagnosis code among four", "questions"),
+    "meqsum": ("MeQSum", "rewrite a patient's question as one short question", "questions"),
+}
+RIGHT_BLOCKS = [(True, True, True), (True, True, False), (True, False, True), (True, False, False),
+                (False, True, True), (False, False, True), (False, True, False), (False, False, False)]  # fmt: skip
+
+
+def clip(text: str, limit: int) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
+
+
+def export_exp08() -> None:
+    """The open CLUE+ tasks (EXP-08): the three models' scores next to the paper's, the lead of the medical models
+    over Phi-3.5, and one cell per example showing which model gets it. Reads `processed/summary.json` and the
+    per-example tables that `experiments/exp_08_clue_plus/run.py --score-only` writes."""
+    from wsp import clue_plus
+
+    src = REPO / "experiments" / "exp_08_clue_plus" / "processed"
+    summary = json.loads((src / "summary.json").read_text())
+    names = MODEL_NAMES
+    medical = [m for m in names if m != "phi"]
+    tables = {}
+    for task in CLUE_TASKS:
+        with open(src / f"{task}_per_example.csv", newline="") as handle:
+            tables[task] = list(csv.DictReader(handle))
+        assert all(f"{m}_score" in tables[task][0] for m in names), (
+            f"{task}: a model has not answered every example"
+        )
+    folder = DATA / "exp08_clue_plus"
+    folder.mkdir(parents=True, exist_ok=True)
+    panel = partial(tile, folder)
+    model_labels = list(names.values())
+    notes: dict[str, list[str]] = {}
+
+    def detailed(task: str, m: str) -> str:
+        """Our score, and under it the count behind it (the viewer drops the second line while cells are small)."""
+        result = summary[task][m]
+        behind = (
+            f"{result['correct']:,} of {result['n']:,}"
+            if "correct" in result
+            else f"SE {result['standard_error']:.1f}"
+        )
+        return f"{result['score']:.1f}<br>{behind}"
+
+    # ---- 1. scores per task, the paper's row above ours; each task has its own color range
+    boards = []
+    for task, (title, what, unit_name) in CLUE_TASKS.items():
+        ours = [summary[task][m]["score"] for m in names]
+        paper = [summary[task][m]["paper"] for m in names]
+        table = np.array([paper, ours], np.float32)
+        notes[f"score_{task}"] = [f"The paper reports {value} and no count." for value in paper] + [
+            f"{names[m]}: {summary[task][m]['score']:.2f} (standard error {summary[task][m]['standard_error']:.2f}) on "
+            f"{summary[task][m]['n']:,} {unit_name}."
+            for m in names
+        ]
+        low, high = float(np.floor(table.min())), float(table.max())
+        boards.append(panel(f"score_{task}", title, table, table.shape, signed=False, color_min=low,
+                            color_max=high, cell=64, cellW=190, unit="score", rowLabels=["Paper", "Ours"], ownRow=True,
+                            colLabels=model_labels, cellNotes=f"score_{task}",
+                            cellLabels=[f"{value:.1f}" for value in paper] + [detailed(task, m) for m in names],
+                            note=f"{title}: {what}. Score from 0 to 100. Darkest color = {low:.0f}, brightest = {high:.1f}"))  # fmt: skip
+    lead_ours = np.array(
+        [[summary[t][m]["against_phi"]["difference"] for m in medical] for t in CLUE_TASKS], np.float32
+    )
+    lead_paper = np.array(
+        [[summary[t][m]["against_phi"]["paper_difference"] for m in medical] for t in CLUE_TASKS], np.float32
+    )
+    reach = float(max(np.abs(lead_ours).max(), np.abs(lead_paper).max()))
+    task_labels = [title for title, _, _ in CLUE_TASKS.values()]
+    notes["lead_ours"] = []
+    for task in CLUE_TASKS:
+        for m in medical:
+            versus = summary[task][m]["against_phi"]
+            text = f"{names[m]} minus Phi-3.5 on the same examples: {versus['difference']:+.2f} points (standard error {versus['standard_error']:.2f})."
+            if "sign_test_p" in versus:
+                text += (f"\nRight where Phi-3.5 is wrong: {versus['right_where_base_is_wrong']:,}. Wrong where Phi-3.5 is "
+                         f"right: {versus['wrong_where_base_is_right']:,}. Sign test p = {versus['sign_test_p']:.2g}.")  # fmt: skip
+            notes["lead_ours"].append(text)
+    leads = [
+        panel("lead_paper", "Paper", lead_paper, lead_paper.shape, signed=True, color_max=reach,
+              cell=64, cellW=190, unit="score difference", rowLabels=task_labels, colLabels=[names[m] for m in medical],
+              cellLabels=[f"{value:+.1f}" for value in lead_paper.ravel()],
+              note="The medical model's score minus the score of Phi-3.5, from the paper's Tables 11 and 12"),
+        panel("lead_ours", "Ours", lead_ours, lead_ours.shape, signed=True, color_max=reach,
+              cell=64, cellW=190, unit="score difference", rowNames=task_labels, colLabels=[names[m] for m in medical],
+              cellNotes="lead_ours",
+              cellLabels=[f"{summary[t][m]['against_phi']['difference']:+.1f} ± {summary[t][m]['against_phi']['standard_error']:.1f}"
+                          for t in CLUE_TASKS for m in medical],
+              note="The medical model's score minus the score of Phi-3.5 on the same examples, ± its standard error"),
+    ]  # fmt: skip
+
+    def right(rows: list[dict], m: str) -> np.ndarray:
+        return np.array([float(r[f"{m}_score"]) > 0.5 for r in rows])
+
+    def by_pattern(rows: list[dict], first=lambda r: 0) -> list[dict]:
+        """Sort so that examples with the same right/wrong pattern across the models sit together."""
+        flags = {r["id"]: tuple(float(r[f"{m}_score"]) > 0.5 for m in names) for r in rows}
+        return sorted(rows, key=lambda r: (first(r), RIGHT_BLOCKS.index(flags[r["id"]]), r["id"]))
+
+    def answers(r: dict) -> str:
+        return ", ".join(f"{names[m]} {clip(r[f'{m}_output'], 24) or '(nothing)'}" for m in names)
+
+    same_place = "The same example sits at the same position in every grid of this group"
+
+    # ---- 2. MEDEC, one cell per clinical note: notes with an error first
+    sentences = {e["id"]: e["chat"][-1]["content"].splitlines() for e in clue_plus.medec_examples()}
+    rows = by_pattern(tables["medec"], first=lambda r: r["gold"] == "-1")
+    notes["medec"] = []
+    for r in rows:
+        gold = r["gold"]
+        wrong_sentence = next((line for line in sentences[r["id"]] if line.split(" ", 1)[0] == gold), "")
+        head = (
+            f"{r['id']}: no error in this note"
+            if gold == "-1"
+            else f"{r['id']}: error in sentence {gold} ({r['error_type']})"
+        )
+        notes["medec"].append(
+            f"{head}\nAnswers: {answers(r)}" + (f'\n"{clip(wrong_sentence, 220)}"' if wrong_sentence else "")
+        )
+    with_error = np.array([r["gold"] != "-1" for r in rows], np.float32)
+    shape = (24, 25)  # 597 notes; the last 3 cells stay empty
+    medec_panels = [
+        panel(f"medec_{m}", f"{names[m]}: {int(right(rows, m).sum())} right", right(rows, m).astype(np.float32),
+              shape, signed=False, color_max=1.0, cell=16, unit="correct", cellNotes="medec",
+              note=f"Bright = the exact sentence (or 'no error') was named, dark = not. {same_place}")
+        for m in names
+    ] + [panel("medec_with_error", f"Has an error: {int(with_error.sum())}", with_error, shape,
+               signed=False, color_max=1.0, cell=16, unit="weight", cellNotes="medec",
+               note=f"Bright = the note contains a medical error, dark = it contains none. {same_place}")]  # fmt: skip
+
+    # ---- 3. ICD-10 codes, one cell per question, a group per difficulty level
+    icd_groups = []
+    for level in clue_plus.ICD10CM_LEVELS:
+        rows = by_pattern([r for r in tables["icd10cm"] if r["level"] == level])
+        prefix, suffix = clue_plus.ICD10CM_USER.split("{question}")
+        questions = {}
+        for e in clue_plus.icd10cm_examples(level, sample=None):
+            if e["id"] in {r["id"] for r in rows}:
+                text = e["chat"][-1]["content"].removeprefix(prefix).removesuffix(suffix)
+                questions[e["id"]] = "\n".join(clip(line, 90) for line in text.splitlines() if line.strip())
+        notes[f"icd_{level}"] = [
+            f"Correct answer {r['gold']}. Answers: {answers(r)}\n{questions[r['id']]}" for r in rows
+        ]
+        icd_groups.append({"name": f"{level.capitalize()} questions", "kind": "attention", "panels": [
+            panel(f"icd_{level}_{m}", f"{names[m]}: {int(right(rows, m).sum())} right",
+                  right(rows, m).astype(np.float32), (25, 40), signed=False, color_max=1.0, cell=12, unit="correct",
+                  cellNotes=f"icd_{level}", note=f"Bright = right, dark = wrong. {same_place}")
+            for m in names]})  # fmt: skip
+
+    # ---- 4. MeQSum, one cell per patient question, sorted by the score of Phi-3.5
+    rows = sorted(tables["meqsum"], key=lambda r: (float(r["phi_score"]), r["id"]))
+    scores = {m: 100 * np.array([float(r[f"{m}_score"]) for r in rows], np.float32) for m in names}
+    notes["meqsum"] = [
+        f"Reference: {clip(r['reference'], 160)}\n" + "\n".join(
+            f"{names[m]} ({100 * float(r[f'{m}_score']):.0f}): {clip(r[f'{m}_output'], 160)}" for m in names)
+        for r in rows
+    ]  # fmt: skip
+    shape = (32, 32)  # 997 questions; the last 27 cells stay empty
+    order = "Sorted by the score of Phi-3.5, lowest first (top left). " + same_place
+    top = float(np.percentile(np.concatenate(list(scores.values())), 98))
+    meqsum_panels = [
+        panel(f"meqsum_{m}", f"{names[m]}: mean {scores[m].mean():.1f}", scores[m], shape, signed=False, color_max=top,
+              cell=12, unit="score", cellNotes="meqsum",
+              note=f"Score of one answer, 0 to 100: the mean of ROUGE-1, ROUGE-2, ROUGE-L and BERTScore F1 against the reference. {order}")
+        for m in names
+    ]  # fmt: skip
+    for m in medical:
+        change = scores[m] - scores["phi"]
+        meqsum_panels.append(
+            panel(f"meqsum_lead_{m}", f"{names[m]} minus Phi-3.5: {change.mean():+.1f}", change, shape, signed=True,
+                  color_max=float(np.percentile(np.abs(change), 98)), cell=12, unit="score difference", cellNotes="meqsum",
+                  note=f"Red = this model's answer scores higher than Phi-3.5's, blue = lower. {order}"))  # fmt: skip
+
+    def line(task: str) -> str:
+        title, _, unit_name = CLUE_TASKS[task]
+        ours = ", ".join(f"{names[m]} {summary[task][m]['score']:.1f}" for m in names)
+        paper = ", ".join(f"{summary[task][m]['paper']}" for m in names)
+        return f"{title} ({summary[task]['phi']['n']:,} {unit_name}): {ours}. Paper: {paper}."
+
+    def lead_line(task: str) -> str:
+        parts = []
+        for m in medical:
+            versus = summary[task][m]["against_phi"]
+            parts.append(
+                f"{names[m]} {versus['difference']:+.1f} (SE {versus['standard_error']:.1f}; paper {versus['paper_difference']:+.1f})"
+            )
+        return f"{CLUE_TASKS[task][0]}, lead over Phi-3.5 in points: " + ", ".join(parts) + "."
+
+    medec = summary["medec"]
+    manifest = {
+        "id": "exp08_clue_plus",
+        "title": "CLUE+ open tasks: the paper's scores and ours",
+        "subtitle": "EXP-08: Phi-3.5, MediPhi and MediPhi-Instruct on the three CLUE+ tasks with public data, in the chat format",
+        "family": "Phi-3.5 vs MediPhi",
+        "maxRowWidth": 2600,
+        "facts": [
+            ("CLUE+ is the main benchmark of the MediPhi paper (Corbeil et al. 2025): 12 clinical tasks. Three of them have "
+             "public data and are run here. Paper scores are from its Tables 11 and 12. All scores are from 0 to 100."),
+            *[line(task) for task in CLUE_TASKS],
+            *[lead_line(task) for task in CLUE_TASKS],
+            (f"MEDEC: only the public part of the test set is scored ({medec['phi']['n']} of the paper's 925 notes). The models "
+             f"answer 'no error' in {medec['phi']['says_no_error']}, {medec['mediphi']['says_no_error']} and "
+             f"{medec['mediphi_instruct']['says_no_error']} notes, although {medec['phi']['n'] - medec['phi']['texts_with_an_error']} "
+             "notes contain none."),
+            ("ICD-10: 1,000 randomly sampled questions per difficulty level (seed 0); the score is the mean of the three "
+             "levels. MeQSum: the mean of ROUGE-1, ROUGE-2, ROUGE-L and BERTScore F1, as in the CLUE code."),
+            ("Example grids: one cell per example, in the same order for every model. Examples with the same right/wrong "
+             "pattern across the three models sit together. Hover a cell to see the example and each model's answer."),
+        ],
+        "texts": {"title": "The prompts", "blocks": [
+            {"label": "MEDEC: system prompt (from the paper's appendix A.8.5); the user message is the numbered note",
+             "text": clue_plus.MEDEC_SYSTEM},
+            {"label": "ICD-10: user message (three solved examples come before it as chat turns)",
+             "text": clue_plus.ICD10CM_USER},
+            {"label": "MeQSum: system prompt (from the CLUE code; three solved examples follow as chat turns)",
+             "text": clue_plus.MEQSUM_SYSTEM},
+            {"label": "MeQSum: user message", "text": clue_plus.MEQSUM_USER},
+        ]},
+        "cellNotes": notes,
+        "colorNote": ("Scores: from the darkest to the brightest blue over the range of each table, not from zero. Lead: red = "
+                      "ahead of Phi-3.5, blue = behind. Example grids: bright = right, dark = wrong, hatched = no example."),
+        "layers": [
+            {"name": "Scores by task: the paper's row above ours (columns = models)",
+             "groups": [{"name": "Scores, 0 to 100", "kind": "attention", "panels": boards}]},
+            {"name": "Lead of the medical models over Phi-3.5, in points (rows = tasks)",
+             "groups": [{"name": "Score minus Phi-3.5's", "kind": "attention", "panels": leads}]},
+            {"name": "MEDEC: which model finds the error (one cell per clinical note; notes with an error first)",
+             "groups": [{"name": "Per note", "kind": "attention", "panels": medec_panels}]},
+            {"name": "ICD-10 codes: which model picks the right description (one cell per question)", "groups": icd_groups},
+            {"name": "MeQSum: how close each rewritten question is to the reference (one cell per question)",
+             "groups": [{"name": "Score per question", "kind": "attention", "panels": meqsum_panels}]},
+        ],
+    }  # fmt: skip
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    print("wrote", folder, f"{sum(f.stat().st_size for f in folder.iterdir()) / 1e6:.2f} MB")
+    for fact in manifest["facts"]:
+        print("  -", fact)
+
+
 def write_index() -> None:
     entries = []
     for manifest_path in sorted(DATA.glob("*/manifest.json")):
@@ -1112,6 +1360,7 @@ def main() -> None:
         "exp06": export_exp06,
         "exp05c": export_exp05c,
         "exp04": export_exp04,
+        "exp08": export_exp08,
     }
     parser.add_argument("what", nargs="+", choices=list(exporters))
     args = parser.parse_args()

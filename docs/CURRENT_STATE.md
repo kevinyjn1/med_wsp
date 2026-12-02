@@ -110,9 +110,14 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 ## Next
 
 1. Nothing is running. All queued runs and both Astra sessions on Phi-3.5 are finished and written up.
-   EXP-08 (the open CLUE+ tasks: MEDEC, ICD10CM, MeQSum) is built and smoke-tested but has no scores: start it
-   with `python experiments/exp_08_clue_plus/run.py` once the Mac is on mains power and has 12 GB of free disk
-   (a restart clears about 25 GB of swap). It resumes from its output files.
+   EXP-08 (the open CLUE+ tasks MEDEC, ICD10CM, MeQSum on the three models) ran on 2026-12-01 and is written up
+   in `experiments/exp_08_clue_plus/RESULTS.md`, awaiting review: ICD10CM reproduces the paper and both medical
+   models lead Phi-3.5 by about 6 points in the chat format; MeQSum reproduces the paper's gaps with a constant
+   offset; MEDEC reproduces only in part. Open: whether ICD10CM replaces MedQA as the target (researcher
+   decision), a MEDEC variant with two solved examples as chat turns, ACI-Bench, and the PhysioNet tasks.
+   Model loading changed on 2026-12-01 (`models.load_model` loads tensor by tensor onto the device; stored
+   EXP-04 records are reproduced exactly, check with `experiments/exp_04_medqa_baseline/recheck.py`). Long jobs
+   can call `machine.stop_when_disk_is_low` and be started through `scripts/run_until_done.sh`.
 2. Where to run next: the researcher has a SLURM cluster account (login node reachable only with a password,
    so not from this session). Status pasted by the researcher on 2026-11-23: it has GPU nodes with 8 x H100 80 GB,
    4 x RTX A6000 48 GB + 6 x RTX 2080 Ti, 4 x Titan Xp and 1 x GTX 1080 (7-day time limit), but none of them is

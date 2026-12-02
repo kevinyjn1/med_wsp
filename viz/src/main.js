@@ -255,6 +255,9 @@ function addLabel(labels, className, html, position, opts = {}) {
   dom.labels.appendChild(el);
   labels.push({
     el, position, anchor: opts.anchor || "left-bottom", minPixels: opts.minPixels || 0, span: opts.span || 0, clip: !!opts.clip,
+    // `rise`: the height (scene units) the label may fill. With fewer than `minPixelsHigh` pixels there it shows
+    // its first line only, with fewer than `minPixelsCompact` it hides.
+    rise: opts.rise || 0, minPixelsHigh: 0, minPixelsCompact: 0,
     room: opts.room || 0, roomPixels: opts.roomPixels || 17,
     // `tick`: this label is one of an axis of column labels, { axis, index, units }; see tickStride
     tick: opts.tick || null,
@@ -381,7 +384,8 @@ async function loadDataset(id) {
             });
           }
           // Small tables may print a text in each cell (for example the value); it shows while the cell is wide
-          // enough on screen to hold it.
+          // enough on screen to hold it. A text of several lines (separated by <br>) drops to its first line
+          // while the cell is too low for all of them, so the rows of a table never run into each other.
           (panel.cellLabels || []).forEach((text, i) => {
             if (!text) return;
             const at = new THREE.Vector3(x + ((i % panel.cols) + 0.5) * cellW, y - (Math.floor(i / panel.cols) + 0.5) * cell, z);
@@ -390,8 +394,15 @@ async function loadDataset(id) {
             const top = panel.colorMax ?? panel.vmax;
             const bottom = panel.signed ? 0 : (panel.colorMin ?? 0);
             const bright = (value - bottom) / Math.max(top - bottom, 1e-12) > 0.5;
-            const el = addLabel(labels, bright ? "cell on-bright" : "cell", text, at, { anchor: "center-middle", span: cellW });
-            labels.at(-1).minPixels = el.offsetWidth + 14;
+            const [first, ...rest] = text.split("<br>");
+            const html = rest.length ? `${first}<span class="more"><br>${rest.join("<br>")}</span>` : text;
+            const el = addLabel(labels, bright ? "cell on-bright" : "cell", html, at, { anchor: "center-middle", span: cellW, rise: cell });
+            const label = labels.at(-1);
+            label.minPixels = el.offsetWidth + 14;
+            label.minPixelsHigh = el.offsetHeight;
+            el.classList.add("compact");
+            label.minPixelsCompact = el.offsetHeight;
+            el.classList.remove("compact");
           });
           for (const mark of panel.highlights || []) {
             const isRow = mark.axis === "row";
@@ -598,6 +609,8 @@ const UNIT_LABEL = {
   tensors: "Taken from the donor",
   accuracy: "Accuracy",
   correct: "Answer",
+  score: "Score",
+  "score difference": "Difference",
 };
 
 function escapeHtml(text) {
@@ -614,7 +627,8 @@ function formatValue(value, unit) {
   if (unit === "tensors") return `${value.toFixed(0)} of the layer's 6 weight tensors`;
   if (unit === "accuracy") return `${(100 * value).toFixed(2)} %`;
   if (unit === "correct") return value > 0.5 ? "right" : "wrong";
-  if (unit === "points") return `${value >= 0 ? "+" : ""}${value.toFixed(2)} points`;
+  if (unit === "points" || unit === "score difference") return `${value >= 0 ? "+" : ""}${value.toFixed(2)} points`;
+  if (unit === "score") return `${value.toFixed(1)} of 100`;
   const abs = Math.abs(value);
   return abs !== 0 && abs < 0.001 ? value.toExponential(2) : value.toFixed(4);
 }
@@ -757,11 +771,13 @@ function updateLabels(width, height) {
     }
     const visible = depth > 0 && Math.abs(projected.x) < 1.15 && Math.abs(projected.y) < 1.15
       && (label.span ? label.span * pixelsPerUnit >= label.minPixels : true)
+      && label.rise * pixelsPerUnit >= label.minPixelsCompact
       && (!label.tick || label.tick.index % label.tick.axis.stride === 0)
       && label.room * pixelsPerUnit >= (label.room ? label.roomPixels : 0); // labels in a gap need free pixels there
     label.el.style.display = visible ? "" : "none";
     if (!visible) continue;
     if (label.clip) label.el.style.maxWidth = `${Math.floor(label.span * pixelsPerUnit)}px`;
+    if (label.rise) label.el.classList.toggle("compact", label.rise * pixelsPerUnit < label.minPixelsHigh);
     const sx = (projected.x * 0.5 + 0.5) * width;
     const sy = (-projected.y * 0.5 + 0.5) * height;
     label.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) ${ANCHOR[label.anchor]}`;

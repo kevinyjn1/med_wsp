@@ -43,7 +43,7 @@ def test_free_disk_is_a_positive_number():
     assert machine.free_disk_gb() > 0
 
 
-def test_a_cut_off_last_answer_is_dropped_and_removed_from_the_file(tmp_path):
+def load_runner():
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -51,8 +51,47 @@ def test_a_cut_off_last_answer_is_dropped_and_removed_from_the_file(tmp_path):
     )
     run = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(run)
+    return run
+
+
+def test_a_cut_off_last_answer_is_dropped_and_removed_from_the_file(tmp_path):
+    run = load_runner()
     path = tmp_path / "answers.jsonl"
     path.write_text('{"id": "a", "output": "1"}\n{"id": "b", "outp')
     assert run.answered(path) == [{"id": "a", "output": "1"}]
     assert path.read_text() == '{"id": "a", "output": "1"}\n'
     assert run.answered(tmp_path / "missing.jsonl") == []
+
+
+def test_strata_count_equally_whatever_their_size():
+    run = load_runner()
+    mean, error = run.mean_and_error([1, 1, 1, 1, 0, 1], ["easy"] * 4 + ["hard"] * 2)
+    assert mean == 0.75  # (1.0 + 0.5) / 2, not 5 / 6
+    assert round(error, 4) == 0.25  # sqrt(0 / 4 + 0.5 / 2) / 2
+    assert run.mean_and_error([0, 1])[0] == 0.5
+
+
+def test_medec_score_counts_an_exact_sentence_id_and_minus_one_for_no_error():
+    run = load_runner()
+    rows = [{"id": "a", "gold": 3, "output": "3"}, {"id": "b", "gold": -1, "output": "-1"},
+            {"id": "c", "gold": -1, "output": "2"}, {"id": "d", "gold": 5, "output": "none"}]  # fmt: skip
+    values = run.example_scores("medec", rows)
+    assert values == {"answer": [3, -1, 2, None], "score": [1.0, 1.0, 0.0, 0.0]}
+    result = run.score("medec", rows, values)
+    assert (result["score"], result["correct"], result["unparsed"], result["says_no_error"]) == (
+        50.0,
+        2,
+        1,
+        1,
+    )
+    assert result["accuracy_on_texts_with_an_error"] == 50.0
+    assert result["accuracy_on_texts_without_error"] == 50.0
+
+
+def test_comparison_with_the_base_model_counts_examples_that_change_sides():
+    run = load_runner()
+    rows = [{"id": str(i), "gold": 0} for i in range(4)]
+    versus = run.against_base("medec", rows, base=[1.0, 0.0, 0.0, 0.0], other=[0.0, 1.0, 1.0, 0.0])
+    assert versus["difference"] == 25.0
+    assert (versus["right_where_base_is_wrong"], versus["wrong_where_base_is_right"]) == (2, 1)
+    assert versus["sign_test_p"] == 1.0

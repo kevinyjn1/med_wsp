@@ -1,0 +1,185 @@
+{
+ "medec": {
+  "phi": {
+   "n": 597,
+   "score": 16.917922948073702,
+   "standard_error": 1.5356917958462724,
+   "correct": 101,
+   "unparsed": 0,
+   "says_no_error": 4,
+   "accuracy_on_texts_with_an_error": 31.832797427652732,
+   "texts_with_an_error": 311,
+   "accuracy_on_texts_without_error": 0.6993006993006993,
+   "error_detected_or_absence_recognized": 52.09380234505863,
+   "paper": 14.8
+  },
+  "mediphi": {
+   "n": 597,
+   "score": 15.41038525963149,
+   "standard_error": 1.478911349173063,
+   "correct": 92,
+   "unparsed": 0,
+   "says_no_error": 13,
+   "accuracy_on_texts_with_an_error": 27.974276527331188,
+   "texts_with_an_error": 311,
+   "accuracy_on_texts_without_error": 1.7482517482517483,
+   "error_detected_or_absence_recognized": 51.59128978224455,
+   "paper": 29.1,
+   "against_phi": {
+    "difference": -1.507537688442211,
+    "standard_error": 0.9006797155216872,
+    "right_where_base_is_wrong": 10,
+    "wrong_where_base_is_right": 19,
+    "sign_test_p": 0.13604594767093658,
+    "paper_difference": 14.3
+   }
+  },
+  "mediphi_instruct": {
+   "n": 597,
+   "score": 27.470686767169177,
+   "standard_error": 1.8283882059451302,
+   "correct": 164,
+   "unparsed": 0,
+   "says_no_error": 1,
+   "accuracy_on_texts_with_an_error": 52.73311897106109,
+   "texts_with_an_error": 311,
+   "accuracy_on_texts_without_error": 0.0,
+   "error_detected_or_absence_recognized": 51.92629815745393,
+   "paper": 34.4,
+   "against_phi": {
+    "difference": 10.552763819095476,
+    "standard_error": 1.5397023610771314,
+    "right_where_base_is_wrong": 77,
+    "wrong_where_base_is_right": 14,
+    "sign_test_p": 1.0476614334104999e-11,
+    "paper_difference": 19.6
+   }
+  }
+ },
+ "icd10cm": {
+  "phi": {
+   "n": 3000,
+   "score": 49.4,
+   "standard_error": 0.8816938531697861,
+   "correct": 1482,
+   "unparsed": 2,
+   "by_level": {
+    "easy": 67.80000000000001,
+    "medium": 39.300000000000004,
+    "hard": 41.099999999999994
+   },
+   "per_level": {
+    "easy": 1000,
+    "medium": 1000,
+    "hard": 1000
+   },
+   "paper": 49.3
+  },
+  "mediphi": {
+   "n": 3000,
+   "score": 55.56666666666666,
+   "standard_error": 0.8737416870258382,
+   "correct": 1667,
+   "unparsed": 0,
+   "by_level": {
+    "easy": 74.4,
+    "medium": 43.8,
+    "hard": 48.5
+   },
+   "per_level": {
+    "easy": 1000,
+    "medium": 1000,
+    "hard": 1000
+   },
+   "paper": 55.5,
+   "against_phi": {
+    "difference": 6.166666666666667,
+    "standard_error": 0.6050458866643206,
+    "right_where_base_is_wrong": 263,
+    "wrong_where_base_is_right": 78,
+    "sign_test_p": 1.409052515872736e-24,
+    "paper_difference": 6.2
+   }
+  },
+  "mediphi_instruct": {
+   "n": 3000,
+   "score": 55.666666666666664,
+   "standard_error": 0.8786282166528994,
+   "correct": 1670,
+   "unparsed": 1,
+   "by_level": {
+    "easy": 73.1,
+    "medium": 45.1,
+    "hard": 48.8
+   },
+   "per_level": {
+    "easy": 1000,
+    "medium": 1000,
+    "hard": 1000
+   },
+   "paper": 54.9,
+   "against_phi": {
+    "difference": 6.266666666666667,
+    "standard_error": 0.6817594201902377,
+    "right_where_base_is_wrong": 309,
+    "wrong_where_base_is_right": 121,
+    "sign_test_p": 4.777802435839192e-20,
+    "paper_difference": 5.6
+   }
+  }
+ },
+ "meqsum": {
+  "phi": {
+   "n": 997,
+   "score": 39.02611516721562,
+   "standard_error": 0.43033828700087096,
+   "metrics": {
+    "ROUGE1": 35.92488726067074,
+    "ROUGE2": 15.993390533463407,
+    "ROUGE_L": 31.481934584484673,
+    "BERT_F1": 72.70424829024368
+   },
+   "mean_new_tokens": 35.212637913741226,
+   "hit_token_limit": 1,
+   "paper": 36.7
+  },
+  "mediphi": {
+   "n": 997,
+   "score": 40.50665093083947,
+   "standard_error": 0.44927070648808337,
+   "metrics": {
+    "ROUGE1": 37.765001683459545,
+    "ROUGE2": 17.021220896079896,
+    "ROUGE_L": 33.413468345061275,
+    "BERT_F1": 73.82691279875718
+   },
+   "mean_new_tokens": 33.42728184553661,
+   "hit_token_limit": 6,
+   "paper": 37.9,
+   "against_phi": {
+    "difference": 1.4805357636238465,
+    "standard_error": 0.26245914785397,
+    "paper_difference": 1.2
+   }
+  },
+  "mediphi_instruct": {
+   "n": 997,
+   "score": 45.55562701857892,
+   "standard_error": 0.553748458425154,
+   "metrics": {
+    "ROUGE1": 43.389371762887635,
+    "ROUGE2": 21.817394575379925,
+    "ROUGE_L": 39.46946979420217,
+    "BERT_F1": 77.54627194184597
+   },
+   "mean_new_tokens": 18.473420260782348,
+   "hit_token_limit": 0,
+   "paper": 42.8,
+   "against_phi": {
+    "difference": 6.529511851363296,
+    "standard_error": 0.41451754886051667,
+    "paper_difference": 6.1
+   }
+  }
+ }
+}
