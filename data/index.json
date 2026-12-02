@@ -1,0 +1,68 @@
+[
+ {
+  "id": "exp04_medqa_prompts",
+  "title": "MedQA baseline: the paper's numbers, and what the prompt changes",
+  "subtitle": "EXP-04: Phi-3.5, MediPhi and MediPhi-Instruct on the 1,273 MedQA test questions under three prompts",
+  "family": "Phi-3.5 vs MediPhi"
+ },
+ {
+  "id": "exp05c_transfer_transfer1",
+  "title": "Moving MediPhi-Instruct's MedQA advantage into Phi-3.5: the weight transfer Astra built and withdrew",
+  "subtitle": "EXP-05c transfer1: MediPhi-Instruct's attention weights and 256 MLP units per layer in layers 0 to 7. Astra withdrew it after its confirmation passes and submitted no edit",
+  "family": "Phi-3.5 vs MediPhi"
+ },
+ {
+  "id": "exp06_edit_run1",
+  "title": "Failure-guided editing of Phi-3.5: the one unit Astra tried to change",
+  "subtitle": "EXP-06 run1: layer 26, MLP unit 4131. It helped on the questions used to choose it and did not hold on untouched ones",
+  "family": "Failure-guided weight editing"
+ },
+ {
+  "id": "exp08_clue_plus",
+  "title": "CLUE+ open tasks: the paper's scores and ours",
+  "subtitle": "EXP-08: Phi-3.5, MediPhi and MediPhi-Instruct on the three CLUE+ tasks with public data, in the chat format",
+  "family": "Phi-3.5 vs MediPhi"
+ },
+ {
+  "id": "interventions_mediphi_instruct_bare_phi",
+  "title": "Which layers carry the difference between Phi-3.5 and MediPhi-Instruct?",
+  "subtitle": "MedQA, bare prompt: what happens to Phi-3.5's answers when one layer's activations or weights come from MediPhi-Instruct",
+  "family": "Phi-3.5 vs MediPhi"
+ },
+ {
+  "id": "looping_phi_dev_600",
+  "title": "Layer looping on Phi-3.5: which 4-layer window to repeat?",
+  "subtitle": "MedQA dev split, 600 questions, chat prompt, single-pass letter scoring",
+  "family": "Training-free layer looping"
+ },
+ {
+  "id": "mit3_english",
+  "title": "Character-level transformer trained on english",
+  "subtitle": "MIT weight-space-programming experiment 3: the four blocks Astra was given (7,084,032 weights)",
+  "family": "MIT experiment 3 replication"
+ },
+ {
+  "id": "mit3_python",
+  "title": "Character-level transformer trained on python",
+  "subtitle": "MIT weight-space-programming experiment 3: the four blocks Astra was given (7,084,032 weights)",
+  "family": "MIT experiment 3 replication"
+ },
+ {
+  "id": "mit3_romaji",
+  "title": "Character-level transformer trained on romaji",
+  "subtitle": "MIT weight-space-programming experiment 3: the four blocks Astra was given (7,084,032 weights)",
+  "family": "MIT experiment 3 replication"
+ },
+ {
+  "id": "mit8_qwen_p50c",
+  "title": "Qwen3.5-0.8B: the weight edit that stops the thinking loop",
+  "subtitle": "MIT weight-space-programming experiment 8 (50 forward passes): 131,072 weights in two MLP output matrices",
+  "family": "MIT experiment 8 replication"
+ },
+ {
+  "id": "weightdiff_mediphi_phi",
+  "title": "Where MediPhi's weights differ from Phi-3.5-mini-instruct",
+  "subtitle": "Relative size of the weight change, per attention head and per MLP neuron, all 32 layers",
+  "family": "Phi-3.5 vs MediPhi"
+ }
+]
