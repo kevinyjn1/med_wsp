@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish the viewer (viz/) to GitHub Pages: build it and push the built site, with its data, to the gh-pages
 # branch of this repository. The data under viz/public/data is not in git; export it first, for example
-#   python -m wsp.viz_export mit3 mit8 weightdiff exp06 interventions looping exp05c exp04
+#   python -m wsp.viz_export mit3 mit8 weightdiff exp06 interventions looping exp05c exp04 exp08
 # Pages must be enabled once for the repository (source: branch gh-pages, folder /).
 #
 # Usage:  scripts/deploy_viewer.sh
