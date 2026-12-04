@@ -1,14 +1,15 @@
 """What long jobs need from this machine: mains power and free disk space.
 
 The Mac drains its battery under a GPU job and macOS sleeps when it is empty, and a full disk leaves no room for
-swap. A job calls `wait_for_ac_power` between units of work, so it pauses on battery and continues by itself when
-the charger is back, `require_free_disk` before it starts something large, and `stop_when_disk_is_low` once, so
+swap. A job calls `wait_for_ac_power` between units of work, so it pauses on battery or on a nearly empty
+battery (a weak charger does not keep up with a GPU job) and continues by itself when there is power again, `require_free_disk` before it starts something large, and `stop_when_disk_is_low` once, so
 that it ends itself before the disk is full.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -28,20 +29,43 @@ def on_ac_power() -> bool:
     return "Battery Power" not in report
 
 
-def wait_for_ac_power(label: str = "", poll_seconds: float = 30.0) -> float:
-    """Block while the machine runs on battery. Returns the seconds waited."""
-    if on_ac_power():
+def battery_percent() -> int | None:
+    """The battery's charge in percent, or None on a machine without one."""
+    tool = shutil.which("pmset") if sys.platform == "darwin" else None
+    if tool is None:
+        return None
+    report = subprocess.run([tool, "-g", "batt"], capture_output=True, text=True, check=False).stdout
+    found = re.search(r"(\d+)%", report)
+    return int(found.group(1)) if found else None
+
+
+def power_is_enough(charge_needed: int) -> bool:
+    """On mains power with at least `charge_needed` percent in the battery (or no battery at all)."""
+    charge = battery_percent()
+    return on_ac_power() and (charge is None or charge >= charge_needed)
+
+
+def wait_for_ac_power(label: str = "", poll_seconds: float = 30.0, low: int = 15, resume: int = 30) -> float:
+    """Block while the machine runs on battery or its charge is under `low` percent. Returns the seconds waited.
+
+    The second case is a charger that delivers less than a GPU job draws: the charge falls although the machine
+    is plugged in, and at about 2 % macOS hibernates. The job then waits, idle, until the charge is back at
+    `resume` percent, so on such a charger it runs in stretches.
+    """
+    if power_is_enough(low):
         return 0.0
     start = time.time()
+    why = "on battery" if not on_ac_power() else f"battery at {battery_percent()} % on a weak charger"
     print(
-        f"[{time.strftime('%H:%M:%S')}] on battery: {label or 'job'} paused until mains power is back",
+        f"[{time.strftime('%H:%M:%S')}] {why}: {label or 'job'} paused until there is mains power and "
+        f"{resume} % charge",
         flush=True,
     )
-    while not on_ac_power():
+    while not power_is_enough(resume):
         time.sleep(poll_seconds)
     waited = time.time() - start
     print(
-        f"[{time.strftime('%H:%M:%S')}] mains power is back after {waited / 60:.1f} min: continuing",
+        f"[{time.strftime('%H:%M:%S')}] power is back after {waited / 60:.1f} min: continuing",
         flush=True,
     )
     return waited

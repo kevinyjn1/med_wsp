@@ -95,3 +95,16 @@ def test_comparison_with_the_base_model_counts_examples_that_change_sides():
     assert versus["difference"] == 25.0
     assert (versus["right_where_base_is_wrong"], versus["wrong_where_base_is_right"]) == (2, 1)
     assert versus["sign_test_p"] == 1.0
+
+
+def test_a_job_waits_on_battery_and_on_a_nearly_empty_battery(monkeypatch):
+    for mains, charge, enough in (
+        (True, 80, True),
+        (True, 14, False),
+        (False, 80, False),
+        (True, None, True),
+    ):
+        monkeypatch.setattr(machine, "on_ac_power", lambda mains=mains: mains)
+        monkeypatch.setattr(machine, "battery_percent", lambda charge=charge: charge)
+        assert machine.power_is_enough(15) is enough
+    assert machine.wait_for_ac_power("test") == 0.0  # no battery, on mains power: no wait
