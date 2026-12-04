@@ -210,7 +210,9 @@ class BudgetedLab:
             request = json.loads(code)
             if self.passes_left() <= 0:
                 raise RuntimeError("the forward-pass budget is used up")
-            machine.wait_for_ac_power(f"lab {self.run_dir.name} pass {index}")
+            # A pass can run for 20 minutes and cannot stop halfway, so it starts with more charge than a
+            # batch job needs: on a weak charger a GPU job has drained the battery by 1 % per minute.
+            machine.wait_for_ac_power(f"lab {self.run_dir.name} pass {index}", low=25, resume=45)
             start = time.time()
             with gpu_locks(f"lab {self.run_dir.name} pass {index}", self._locks(request)), torch.no_grad():
                 summary, where = self._dispatch(request, index)
