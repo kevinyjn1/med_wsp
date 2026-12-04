@@ -1,0 +1,36 @@
+{
+ "seed": 0,
+ "per_level": {
+  "practice": 1500,
+  "held_out": 2000
+ },
+ "agreement_with_exp08": {
+  "questions": 600,
+  "generated_answer_is_a_letter": 598,
+  "same_letter": 595
+ },
+ "practice": {
+  "phi": {
+   "score": 48.044444444444444,
+   "by_level": {
+    "easy": 65.2,
+    "medium": 39.53333333333333,
+    "hard": 39.4
+   },
+   "n": 4500,
+   "correct": 2162
+  },
+  "mediphi": {
+   "score": 53.26666666666666,
+   "by_level": {
+    "easy": 70.39999999999999,
+    "medium": 44.46666666666667,
+    "hard": 44.93333333333333
+   },
+   "n": 4500,
+   "correct": 2397
+  },
+  "failed_cases": 376,
+  "reverse_cases": 141
+ }
+}
