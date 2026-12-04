@@ -45,6 +45,9 @@ SEED = 0
 PER_LEVEL = {"practice": 1500, "held_out": 2000}  # questions of each difficulty level
 CHUNK = 512  # questions scored between two saves
 DISK_FLOOR_GB = 2.5
+MIN_PRACTICE_GAIN = (
+    3.0  # points; with a smaller donor advantage on the practice questions the session does not start
+)
 
 
 def questions(side: str) -> list[dict]:
@@ -139,6 +142,12 @@ def astra(name: str, donor: str, budget: int, effort: str, eval_only: bool) -> N
     for rows in results.values():  # the files are appended chunk by chunk, so bring them into question order
         by_id = {r["id"]: r for r in rows}
         rows[:] = [by_id[item["id"]] for item in practice]
+    gain = (
+        level_mean(practice, results["donor"])["score"] - level_mean(practice, results["original"])["score"]
+    )
+    if gain < MIN_PRACTICE_GAIN:  # the protocol's rule: stop and ask the researcher
+        raise SystemExit(f"the donor's advantage on the practice questions is {gain:.2f} points, under "
+                         f"{MIN_PRACTICE_GAIN}: not starting the session")  # fmt: skip
     if not eval_only:
         state = run_icd10_transfer_session(run_dir, donor=donor, budget=budget, effort=effort, practice=practice,
                                            results=results)  # fmt: skip
