@@ -32,6 +32,7 @@ editing without a donor model, and training-free looping of selected layers.
 | EXP-06 | [[EXP-06 Failure-guided weight editing]] | No donor model |
 | EXP-07 | [[EXP-07 Training-free layer looping]] | Repeat selected layers at inference |
 | EXP-08 | [[EXP-08 CLUE+ open tasks]] | The paper's clinical benchmark: MEDEC, ICD10CM, MeQSum (run 2026-12-01) |
+| EXP-09 | [[EXP-09 ICD-10 weight transfer with Astra]] | Astra copies MediPhi weights into Phi-3.5 to fix failed ICD-10 questions |
 
 Replication protocol details: [[MIT replication spec (exp 3, 7, 8)]]
 

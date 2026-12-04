@@ -46,7 +46,7 @@ def user_message(item: dict) -> str:
     return f"{INSTRUCTION}\n\n{item['question']}\n\n{options}\n\nAnswer:"
 
 
-STYLES = ("chat", "bare")
+STYLES = ("chat", "bare", "icd10")
 
 
 def bare_prompt(item: dict) -> str:
@@ -56,9 +56,16 @@ def bare_prompt(item: dict) -> str:
 
 
 def build_prompt(tokenizer, item: dict, style: str = "chat") -> str:
-    """ "chat": our instruction wrapped in the model's chat template. "bare": the harness's plain-text prompt."""
+    """ "chat": our instruction wrapped in the model's chat template. "bare": the harness's plain-text prompt.
+    "icd10": the few-shot chat prompt of an ICD-10 code question (an item of `wsp/icd10.py`)."""
     if style == "bare":
         return bare_prompt(item)
+    if style == "icd10":
+        from wsp import (
+            icd10,
+        )  # icd10 builds on this module's item format, so it is imported here, not at the top
+
+        return icd10.build_prompt(tokenizer, item)
     if style != "chat":
         raise ValueError(f"unknown prompt style {style!r}: use one of {STYLES}")
     messages = [{"role": "user", "content": user_message(item)}]
@@ -68,8 +75,9 @@ def build_prompt(tokenizer, item: dict, style: str = "chat") -> str:
 def letter_token_ids(tokenizer, style: str = "chat") -> dict[str, list[int]]:
     """Token ids that count as each answer letter.
 
-    "chat": every single-token spelling ("A" and the word-initial " A"). "bare": only the continuation the harness
-    scores, " A" as it is tokenized right after "Answer:" (one token; encoded on its own it would be two).
+    "chat" and "icd10": every single-token spelling ("A" and the word-initial " A"). "bare": only the continuation
+    the harness scores, " A" as it is tokenized right after "Answer:" (one token; encoded on its own it would be
+    two).
     """
     if style == "bare":
         stem = tokenizer.encode("Answer:", add_special_tokens=False)

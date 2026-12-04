@@ -2,7 +2,8 @@
 
 - Date: 2026-12-02 (interview on 2026-12-01 and 2026-12-02).
 - Interviewed: the researcher. One instruction from Filippos Bellos was relayed by the researcher and is quoted.
-- Status: draft. Nothing in it has run. Not yet shown to Filippos.
+- Status: agreed with the researcher for the first Astra session (three answers of 2026-12-04, see the decision
+  log); running as EXP-09 (`experiments/exp_09_icd10_transfer/`). Not yet shown to Filippos.
 - Marks: `[DECISION]` the researcher (or Filippos, where named) chose it. `[ASSUMPTION]` a default nobody chose;
   it is Claude's judgement. `[HYPOTHESIS]` an expectation, not a fact. `[OPEN]` still to be decided.
 
@@ -63,9 +64,10 @@ Steps in the order they run.
    questions of EXP-08 the picks must agree with the generated answers.
 2. **Split the codes** (see Data and splits) and score Phi-3.5 and the donor on every set.
 3. **Collect the failed cases**: questions Phi-3.5 gets wrong and the donor gets right.
-4. **Map** `[ASSUMPTION]`: a script feeds the donor's internal state into Phi-3.5 after each layer, and swaps
-   each layer's attention and MLP weights, on the failed cases and on questions Phi-3.5 already gets right.
-   This is the "where it lives" result. It is given to Astra as evidence.
+4. **Map**: a script feeds the donor's internal state into Phi-3.5 after each layer, and swaps each layer's
+   attention and MLP weights, on the failed cases and on questions Phi-3.5 already gets right. This is the
+   "where it lives" result. `[DECISION 2026-12-04]` It runs after the first Astra session, not before: Astra
+   starts straight away and finds the layers itself with its own test runs.
 5. **Astra session, donor MediPhi.** `[DECISION, Filippos, relayed 2026-12-02]` "I think we can move on to the
    next step and give the models to astra and especially the failed cases." Astra gets both models, the failed
    cases and the map, and has 30 test runs to choose what to copy. It must write down its own acceptance rule
@@ -87,11 +89,11 @@ May be tuned, on the search sets only: which parts are copied.
 - `[DECISION]` Split by code: every code belongs to exactly one set, across all three levels, so the final test
   uses only codes that played no part in choosing what to copy.
 - Sets `[ASSUMPTION]`, sizes as in the MedQA session where they apply:
-  - Search pool: 6,000 questions (2,000 per level), scored by both models to find the failed cases (about 9 %
-    of questions, so roughly 500).
-  - For Astra: exploration and validation sets of 512 questions each, and a confirmation set of 1,024 that it
-    may use only in its last test runs.
-  - Final test: 6,000 questions (2,000 per level), scored only after the session.
+  - Practice questions, shown to Astra: 4,500 (1,500 per level), scored by both models, so the failed cases
+    are known (about 9 % of questions, so roughly 400). As in the MedQA session, Astra itself sets aside the
+    part it uses for its final confirmation.
+  - Final test, never shown to Astra: 6,000 questions (2,000 per level), scored only after the session.
+  - A code is on the practice side or the final-test side by a hash of the code (`wsp/icd10.py`).
 - `[DECISION]` The failed cases guide the search. Success is judged on fresh random questions. The count of
   held-out failed cases that become correct is reported next to the same count for a random copy.
 
@@ -166,6 +168,10 @@ May be tuned, on the search sets only: which parts are copied.
 | 2026-12-02 | Who searches for the part to copy? | Filippos, relayed: "I think we can move on to the next step and give the models to astra and especially the failed cases." |
 | 2026-12-02 | Which donor should Astra get, given Filippos's message? | "Both, MediPhi first (Recommended)" |
 | 2026-12-02 | How should the failed cases be used? | "Guide the search, judge on fresh questions (Recommended)" |
+
+| 2026-12-04 | What exactly should Astra be asked to do? | "Copy weights to fix them (Recommended)" |
+| 2026-12-04 | Only the ICD-10 questions, or also MeQSum and MEDEC? | "ICD-10 only (Recommended)" |
+| 2026-12-04 | Start right away, or map the layers first? | "Straight to Astra (Recommended)" |
 
 The controls (random copy, light blend) were not asked: Claude said it would use its judgement and the
 researcher did not object. They stay marked as assumptions.

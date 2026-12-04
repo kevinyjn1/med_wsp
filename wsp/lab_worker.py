@@ -15,11 +15,15 @@ from pathlib import Path
 
 import torch
 
+from wsp import machine
 from wsp.lab import MedQALab
+
+DISK_FLOOR_GB = 2.5  # a pass that would fill the disk with swap ends itself; the session is told and goes on
 
 
 def main(job_path: str) -> None:
     job = json.loads(Path(job_path).read_text())
+    machine.stop_when_disk_is_low(DISK_FLOOR_GB)
     lab = MedQALab.for_worker(Path(job["run_dir"]), job["model"], job["donor"], job["style"])
     try:
         with torch.no_grad():

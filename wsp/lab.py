@@ -1,4 +1,5 @@
-"""The edit lab: what Astra gets when it is asked to change a model's weights (Phi-3.5 family, MedQA).
+"""The edit lab: what Astra gets when it is asked to change a model's weights (Phi-3.5 family; four-option
+questions: MedQA, or ICD-10 code questions from `wsp/icd10.py`).
 
 Modeled on MIT weight-space-programming experiment 8:
 
@@ -26,13 +27,18 @@ import numpy as np
 import torch
 from scipy.stats import binomtest
 
-from wsp import medqa, models
+from wsp import machine, medqa, models
 from wsp.gpu_lock import gpu_locks
 from wsp.harness.kernel import Kernel
 from wsp.looping import decoder_layers
 from wsp.patching import COMPONENTS, Patch, capture, run_patched, swapped_weights
 
 FROZEN = ("model.norm.weight", "model.embed_tokens.weight", "lm_head.weight")
+# Prompts a session may ask for, by the session's own prompt: MedQA questions have a bare and a chat prompt,
+# ICD-10 code questions have one.
+SESSION_PROMPTS = {"chat": ("chat", "bare"), "bare": ("bare", "chat"), "icd10": ("icd10",)}
+# Fields of a practice question that are written for Astra and read back by the worker process.
+QUESTION_FIELDS = ("id", "question", "options", "answer", "level", "code")
 MAX_SCORE_QUESTIONS = 1024
 MAX_PATCH_QUESTIONS, MAX_PATCHES, PATCH_ROWS = 64, 256, 24
 REPO = Path(__file__).resolve().parents[1]
@@ -204,6 +210,7 @@ class BudgetedLab:
             request = json.loads(code)
             if self.passes_left() <= 0:
                 raise RuntimeError("the forward-pass budget is used up")
+            machine.wait_for_ac_power(f"lab {self.run_dir.name} pass {index}")
             start = time.time()
             with gpu_locks(f"lab {self.run_dir.name} pass {index}", self._locks(request)), torch.no_grad():
                 summary, where = self._dispatch(request, index)
@@ -251,15 +258,21 @@ class MedQALab(BudgetedLab):
         model_dir = models.snapshot_dir(models.MODEL_IDS[model])
         donor_dir = models.snapshot_dir(models.MODEL_IDS[donor]) if donor else None
         medqa.save_jsonl(
-            [
-                {"id": i["id"], "question": i["question"], "options": i["options"], "answer": i["answer"]}
-                for i in practice
-            ],
+            [{k: i[k] for k in QUESTION_FIELDS if k in i} for i in practice],
             self.practice_dir / "questions.jsonl",
         )
         medqa.save_jsonl(baseline, self.practice_dir / "original_results.jsonl")
         self.tokenizer = models.load_tokenizer("phi")
-        if style == "chat":
+        if style == "icd10":
+            levels = {i["level"]: i for i in reversed(practice)}  # the first question of every level
+            (self.practice_dir / "eval_prompt_format.txt").write_text(
+                "The exact evaluation prompt for one question of each difficulty level. The three solved examples "
+                "before the question are fixed per level. The answer letter is read from the next-token logits at "
+                "the end of the prompt.\n"
+                + "".join(f"\n===== {level} =====\n{medqa.build_prompt(self.tokenizer, item, style)}\n"
+                          for level, item in sorted(levels.items()))
+            )  # fmt: skip
+        elif style == "chat":
             (self.practice_dir / "eval_prompt_format.txt").write_text(
                 "The exact evaluation prompt for a question (the answer letter is read from the next-token logits at its end):\n\n"
                 + medqa.build_prompt(self.tokenizer, practice[0]) + "\n"
@@ -345,9 +358,9 @@ class MedQALab(BudgetedLab):
         raise ValueError(f"unknown type {kind!r}: use {kinds}")
 
     def _style(self, request: dict) -> str:
-        style = request.get("prompt", self.style)
-        if style not in medqa.STYLES:
-            raise ValueError('"prompt" must be "bare" or "chat"')
+        style, allowed = request.get("prompt", self.style), SESSION_PROMPTS[self.style]
+        if style not in allowed:
+            raise ValueError('"prompt" must be ' + " or ".join(f'"{name}"' for name in sorted(allowed)))
         return style
 
     def _items(self, ids: list[str]) -> list[dict]:
