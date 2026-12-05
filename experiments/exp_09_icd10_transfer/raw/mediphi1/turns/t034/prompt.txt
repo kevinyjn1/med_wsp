@@ -1,0 +1,51 @@
+Forward pass 15 of 30 done (score); results in score_15.jsonl. Summary:
+```
+{
+ "ok": true,
+ "type": "score",
+ "model": "both",
+ "prompt": "icd10",
+ "questions": 341,
+ "edited_tensors": [
+  "model.layers.10.mlp.down_proj.weight",
+  "model.layers.10.mlp.gate_up_proj.weight",
+  "model.layers.7.mlp.down_proj.weight",
+  "model.layers.7.mlp.gate_up_proj.weight",
+  "model.layers.8.mlp.down_proj.weight",
+  "model.layers.8.mlp.gate_up_proj.weight",
+  "model.layers.9.mlp.down_proj.weight",
+  "model.layers.9.mlp.gate_up_proj.weight"
+ ],
+ "original": {
+  "accuracy": 0.4399,
+  "mean_margin": -0.2718,
+  "predicted": {
+   "A": 95,
+   "B": 98,
+   "C": 83,
+   "D": 65
+  }
+ },
+ "edited": {
+  "accuracy": 0.4868,
+  "mean_margin": 1.0197,
+  "predicted": {
+   "A": 106,
+   "B": 92,
+   "C": 80,
+   "D": 63
+  }
+ },
+ "paired": {
+  "accuracy_difference": 0.0469,
+  "standard_error": 0.0129,
+  "wrong_to_right": 18,
+  "right_to_wrong": 2,
+  "sign_test_p": 0.0004,
+  "margin_difference": 1.2915,
+  "margin_difference_se": 0.1562
+ },
+ "s": 372
+}
+```
+Forward passes left: 15.

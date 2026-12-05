@@ -1,0 +1,7 @@
+OUTPUT of Python run 14 of at most 300:
+```
+Down-only paired: {'macro_delta': 0.01944444444444444, 'macro_se': 0.008263008587939975, 'n': 360, 'rescues': 8, 'regressions': 1}
+Down-only margin: {'macro_delta': 0.30624999875823655, 'macro_se': 0.0712586116959952, 'n': 360, 'rescues': 8, 'regressions': 1}
+Gate/up-only selected/changed fractions: 0.052688406315598214 0.029408633207121462
+
+```

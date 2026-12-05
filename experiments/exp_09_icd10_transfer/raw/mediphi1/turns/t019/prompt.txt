@@ -1,0 +1,10 @@
+OUTPUT of Python run 10 of at most 300:
+```
+Target region token counts, min/max: {'code': (9, 12), 'options': (39, 125), 'answer': (4, 4), 'examples': (377, 458)}
+Layer 7 {'salience_fraction_top_quarter': 0.5804192423820496, 'code_energy_fraction': 0.5837545394897461, 'answer_energy_fraction': 0.536704421043396} top 12 units: [7416, 2484, 4011, 2413, 5386, 5608, 5752, 7160, 5501, 7100, 381, 7087]
+Layer 8 {'salience_fraction_top_quarter': 0.5980387330055237, 'code_energy_fraction': 0.6289587616920471, 'answer_energy_fraction': 0.5728484988212585} top 12 units: [1517, 3534, 2707, 2676, 3642, 3176, 215, 135, 290, 3177, 7389, 3441]
+Layer 9 {'salience_fraction_top_quarter': 0.6394586563110352, 'code_energy_fraction': 0.623212456703186, 'answer_energy_fraction': 0.612430214881897} top 12 units: [6063, 3275, 7599, 6965, 841, 2191, 4103, 6176, 5520, 5387, 1237, 3889]
+Layer 10 {'salience_fraction_top_quarter': 0.6335371136665344, 'code_energy_fraction': 0.6053760051727295, 'answer_energy_fraction': 0.6302849650382996} top 12 units: [7531, 7915, 4059, 2752, 3967, 400, 3672, 4939, 853, 7057, 5113, 2711]
+Sparse selected/changed fraction: 0.01975815236834933 0.011347004271948746
+
+```

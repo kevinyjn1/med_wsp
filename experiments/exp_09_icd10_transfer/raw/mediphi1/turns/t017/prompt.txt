@@ -1,0 +1,55 @@
+Forward pass 7 of 30 done (teacher_forced); results in fwd_7/. Summary:
+```
+{
+ "ok": true,
+ "type": "teacher_forced",
+ "model": "donor",
+ "texts": 32,
+ "positions": "all",
+ "longest": 629,
+ "files": {
+  "input_ids.npy": [
+   32,
+   629
+  ],
+  "token_logprobs.npy": [
+   32,
+   628
+  ],
+  "hidden_7.npy": [
+   32,
+   629,
+   3072
+  ],
+  "hidden_11.npy": [
+   32,
+   629,
+   3072
+  ],
+  "mlp_act_7.npy": [
+   32,
+   629,
+   8192
+  ],
+  "mlp_act_8.npy": [
+   32,
+   629,
+   8192
+  ],
+  "mlp_act_9.npy": [
+   32,
+   629,
+   8192
+  ],
+  "mlp_act_10.npy": [
+   32,
+   629,
+   8192
+  ]
+ },
+ "edited_tensors": [],
+ "mean_token_logprob": -1.126,
+ "s": 29
+}
+```
+Forward passes left: 23.

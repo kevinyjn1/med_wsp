@@ -1,0 +1,305 @@
+Forward pass 1 of 30 done (patch); results in patch_1.jsonl. Summary:
+```
+{
+ "ok": true,
+ "type": "patch",
+ "model": "original",
+ "prompt": "icd10",
+ "questions": 64,
+ "patches": 72,
+ "base": {
+  "accuracy": 0.375,
+  "mean_margin": 1.2607
+ },
+ "donor": {
+  "accuracy": 0.7344,
+  "mean_margin": 2.5684
+ },
+ "note": "margin = log-prob of the correct letter minus the best other letter; a patch puts the donor's activation (all token positions) into the receiving model; rows are sorted by margin_change; the 25 largest and 15 smallest are shown, all are in the file",
+ "results": [
+  {
+   "patch": "L11.resid",
+   "margin_change": 2.7266,
+   "se": 0.5303,
+   "share_of_donor_gap": 2.085,
+   "accuracy": 0.6875
+  },
+  {
+   "patch": "L15.resid",
+   "margin_change": 2.1025,
+   "se": 0.5849,
+   "share_of_donor_gap": 1.608,
+   "accuracy": 0.75
+  },
+  {
+   "patch": "L16.attn",
+   "margin_change": 1.8857,
+   "se": 0.3261,
+   "share_of_donor_gap": 1.442,
+   "accuracy": 0.625
+  },
+  {
+   "patch": "L7.resid",
+   "margin_change": 1.7148,
+   "se": 0.3973,
+   "share_of_donor_gap": 1.311,
+   "accuracy": 0.5625
+  },
+  {
+   "patch": "L14.attn",
+   "margin_change": 1.5918,
+   "se": 0.2749,
+   "share_of_donor_gap": 1.217,
+   "accuracy": 0.5781
+  },
+  {
+   "patch": "L19.resid",
+   "margin_change": 1.5142,
+   "se": 0.6323,
+   "share_of_donor_gap": 1.158,
+   "accuracy": 0.75
+  },
+  {
+   "patch": "L23.resid",
+   "margin_change": 1.4297,
+   "se": 0.6423,
+   "share_of_donor_gap": 1.093,
+   "accuracy": 0.7344
+  },
+  {
+   "patch": "L27.resid",
+   "margin_change": 1.3882,
+   "se": 0.6475,
+   "share_of_donor_gap": 1.062,
+   "accuracy": 0.7344
+  },
+  {
+   "patch": "L31.resid",
+   "margin_change": 1.3213,
+   "se": 0.6541,
+   "share_of_donor_gap": 1.01,
+   "accuracy": 0.7344
+  },
+  {
+   "patch": "L10.attn",
+   "margin_change": 1.1582,
+   "se": 0.228,
+   "share_of_donor_gap": 0.886,
+   "accuracy": 0.5156
+  },
+  {
+   "patch": "L13.attn",
+   "margin_change": 1.0244,
+   "se": 0.2484,
+   "share_of_donor_gap": 0.783,
+   "accuracy": 0.4844
+  },
+  {
+   "patch": "L8.mlp",
+   "margin_change": 1.0195,
+   "se": 0.2565,
+   "share_of_donor_gap": 0.78,
+   "accuracy": 0.5156
+  },
+  {
+   "patch": "L7.mlp",
+   "margin_change": 1.0049,
+   "se": 0.2386,
+   "share_of_donor_gap": 0.768,
+   "accuracy": 0.4375
+  },
+  {
+   "patch": "L15.attn",
+   "margin_change": 0.9727,
+   "se": 0.2583,
+   "share_of_donor_gap": 0.744,
+   "accuracy": 0.5625
+  },
+  {
+   "patch": "L17.attn",
+   "margin_change": 0.9487,
+   "se": 0.2319,
+   "share_of_donor_gap": 0.726,
+   "accuracy": 0.5
+  },
+  {
+   "patch": "L21.attn",
+   "margin_change": 0.9355,
+   "se": 0.2559,
+   "share_of_donor_gap": 0.715,
+   "accuracy": 0.5312
+  },
+  {
+   "patch": "L12.attn",
+   "margin_change": 0.8599,
+   "se": 0.2182,
+   "share_of_donor_gap": 0.658,
+   "accuracy": 0.4844
+  },
+  {
+   "patch": "L19.attn",
+   "margin_change": 0.7651,
+   "se": 0.2237,
+   "share_of_donor_gap": 0.585,
+   "accuracy": 0.5312
+  },
+  {
+   "patch": "L9.mlp",
+   "margin_change": 0.7393,
+   "se": 0.2723,
+   "share_of_donor_gap": 0.565,
+   "accuracy": 0.5312
+  },
+  {
+   "patch": "L10.mlp",
+   "margin_change": 0.6245,
+   "se": 0.2414,
+   "share_of_donor_gap": 0.478,
+   "accuracy": 0.4531
+  },
+  {
+   "patch": "L11.attn",
+   "margin_change": 0.5264,
+   "se": 0.2215,
+   "share_of_donor_gap": 0.403,
+   "accuracy": 0.4062
+  },
+  {
+   "patch": "L18.attn",
+   "margin_change": 0.4907,
+   "se": 0.2852,
+   "share_of_donor_gap": 0.375,
+   "accuracy": 0.5156
+  },
+  {
+   "patch": "L5.mlp",
+   "margin_change": 0.4746,
+   "se": 0.2154,
+   "share_of_donor_gap": 0.363,
+   "accuracy": 0.4688
+  },
+  {
+   "patch": "L7.attn",
+   "margin_change": 0.3853,
+   "se": 0.1667,
+   "share_of_donor_gap": 0.295,
+   "accuracy": 0.375
+  },
+  {
+   "patch": "L28.attn",
+   "margin_change": 0.3794,
+   "se": 0.1391,
+   "share_of_donor_gap": 0.29,
+   "accuracy": 0.4219
+  },
+  {
+   "patch": "L18.mlp",
+   "margin_change": -0.0127,
+   "se": 0.0951,
+   "share_of_donor_gap": -0.01,
+   "accuracy": 0.375
+  },
+  {
+   "patch": "L2.attn",
+   "margin_change": -0.0161,
+   "se": 0.1265,
+   "share_of_donor_gap": -0.012,
+   "accuracy": 0.4062
+  },
+  {
+   "patch": "L0.mlp",
+   "margin_change": -0.0234,
+   "se": 0.0832,
+   "share_of_donor_gap": -0.018,
+   "accuracy": 0.3594
+  },
+  {
+   "patch": "L30.mlp",
+   "margin_change": -0.0254,
+   "se": 0.0595,
+   "share_of_donor_gap": -0.019,
+   "accuracy": 0.4219
+  },
+  {
+   "patch": "L26.attn",
+   "margin_change": -0.0303,
+   "se": 0.0452,
+   "share_of_donor_gap": -0.023,
+   "accuracy": 0.375
+  },
+  {
+   "patch": "L25.mlp",
+   "margin_change": -0.0439,
+   "se": 0.048,
+   "share_of_donor_gap": -0.034,
+   "accuracy": 0.3906
+  },
+  {
+   "patch": "L29.attn",
+   "margin_change": -0.0601,
+   "se": 0.0553,
+   "share_of_donor_gap": -0.046,
+   "accuracy": 0.375
+  },
+  {
+   "patch": "L20.mlp",
+   "margin_change": -0.0723,
+   "se": 0.0901,
+   "share_of_donor_gap": -0.055,
+   "accuracy": 0.3906
+  },
+  {
+   "patch": "L30.attn",
+   "margin_change": -0.0962,
+   "se": 0.1268,
+   "share_of_donor_gap": -0.074,
+   "accuracy": 0.3906
+  },
+  {
+   "patch": "L13.mlp",
+   "margin_change": -0.1548,
+   "se": 0.3054,
+   "share_of_donor_gap": -0.118,
+   "accuracy": 0.4375
+  },
+  {
+   "patch": "L28.mlp",
+   "margin_change": -0.333,
+   "se": 0.1003,
+   "share_of_donor_gap": -0.255,
+   "accuracy": 0.3906
+  },
+  {
+   "patch": "L16.mlp",
+   "margin_change": -0.3516,
+   "se": 0.2061,
+   "share_of_donor_gap": -0.269,
+   "accuracy": 0.3594
+  },
+  {
+   "patch": "L20.attn",
+   "margin_change": -0.3936,
+   "se": 0.1559,
+   "share_of_donor_gap": -0.301,
+   "accuracy": 0.3594
+  },
+  {
+   "patch": "L22.attn",
+   "margin_change": -0.7363,
+   "se": 0.1499,
+   "share_of_donor_gap": -0.563,
+   "accuracy": 0.375
+  },
+  {
+   "patch": "L31.mlp",
+   "margin_change": -1.3047,
+   "se": 0.3593,
+   "share_of_donor_gap": -0.998,
+   "accuracy": 0.375
+  }
+ ],
+ "edited_tensors": [],
+ "s": 9855
+}
+```
+Forward passes left: 29.

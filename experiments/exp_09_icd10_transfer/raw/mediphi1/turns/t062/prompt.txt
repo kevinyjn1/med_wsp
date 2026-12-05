@@ -1,0 +1,28 @@
+Forward pass 28 of 30 done (teacher_forced); results in fwd_28/. Summary:
+```
+{
+ "ok": true,
+ "type": "teacher_forced",
+ "model": "original",
+ "texts": 96,
+ "positions": "last",
+ "longest": 76,
+ "files": {
+  "input_ids.npy": [
+   96,
+   76
+  ],
+  "topk_logprobs.npy": [
+   96,
+   50
+  ],
+  "topk_ids.npy": [
+   96,
+   50
+  ]
+ },
+ "edited_tensors": [],
+ "s": 15
+}
+```
+Forward passes left: 2.

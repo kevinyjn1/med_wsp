@@ -1,0 +1,70 @@
+OUTPUT of Python run 2 of at most 300:
+```
+Confidence strata:
+                   n    base   donor  failed  reverse   delta  margin_delta
+confidence_bin                                                             
+(-inf, 0.25]      68  0.4706  0.6765      23        9  0.2059        0.8244
+(0.25, 0.5]       41  0.5366  0.7317      16        8  0.1951        0.9543
+(0.5, 1.0]        78  0.4103  0.5513      28       17  0.1410        0.6827
+(1.0, 2.0]       177  0.3842  0.5876      52       16  0.2034        0.9440
+(2.0, inf]      2088  0.4909  0.5230      95       28  0.0321        0.6217
+
+Prediction proportions:
+     base   donor   truth
+A  0.2549  0.2973  0.2496
+B  0.2985  0.2985  0.2496
+C  0.2659  0.2480  0.2553
+D  0.1807  0.1562  0.2455
+
+Output-only affine diagnostic, fitted on discovery:
+positive scale: 0.5793 letter offsets: {'A': np.float64(0.2609), 'B': np.float64(0.0104), 'C': np.float64(0.0262), 'D': np.float64(-0.2975)}
+Development accuracy: {'base': 0.4805, 'donor': 0.5361, 'base_with_global_scale_and_letter_offsets': 0.4824}
+Centered donor-logprob residual RMSE: 1.3333
+
+GROUP: encounter_contrast
+                       n    base   donor  failed  reverse   delta  margin_delta
+encounter_contrast                                                             
+False               1964  0.5051  0.5519     152       60  0.0468        0.5564
+True                 488  0.3832  0.4734      62       18  0.0902        1.0673
+
+GROUP: laterality_contrast
+                        n    base   donor  failed  reverse   delta  margin_delta
+laterality_contrast                                                             
+False                2271  0.4927  0.5509     201       69  0.0581        0.5528
+True                  181  0.3315  0.3536      13        9  0.0221        1.9791
+
+Patch-panel composition:
+level       easy  hard  medium
+case_type                     
+both_right     6     6       4
+both_wrong     4     2       2
+failed         9    12      11
+reverse        3     2       3
+Patch IDs: ["icd10cm_hard_491747", "icd10cm_medium_702526", "icd10cm_hard_313321", "icd10cm_hard_323765", "icd10cm_easy_171714", "icd10cm_easy_363715", "icd10cm_easy_113900", "icd10cm_medium_74502", "icd10cm_medium_201040", "icd10cm_hard_457977", "icd10cm_medium_193006", "icd10cm_easy_568380", "icd10cm_hard_483040", "icd10cm_medium_144894", "icd10cm_hard_694482", "icd10cm_hard_622521", "icd10cm_easy_574894", "icd10cm_easy_601093", "icd10cm_medium_4984", "icd10cm_medium_166807", "icd10cm_hard_8069", "icd10cm_medium_448300", "icd10cm_easy_269289", "icd10cm_hard_758938", "icd10cm_medium_450654", "icd10cm_hard_500251", "icd10cm_hard_449012", "icd10cm_easy_140682", "icd10cm_easy_265615", "icd10cm_medium_797380", "icd10cm_medium_379021", "icd10cm_hard_799271", "icd10cm_hard_573369", "icd10cm_medium_90898", "icd10cm_medium_618301", "icd10cm_medium_49772", "icd10cm_hard_278985", "icd10cm_easy_518122", "icd10cm_easy_532718", "icd10cm_easy_283503", "icd10cm_easy_444692", "icd10cm_hard_727831", "icd10cm_hard_555129", "icd10cm_easy_186098", "icd10cm_medium_748444", "icd10cm_medium_700833", "icd10cm_hard_249413", "icd10cm_easy_246300", "icd10cm_hard_468785", "icd10cm_medium_331303", "icd10cm_medium_379008", "icd10cm_easy_720423", "icd10cm_easy_587012", "icd10cm_hard_335307", "icd10cm_hard_682074", "icd10cm_easy_319037", "icd10cm_medium_648869", "icd10cm_hard_367958", "icd10cm_easy_295803", "icd10cm_easy_417401", "icd10cm_hard_283099", "icd10cm_medium_406602", "icd10cm_easy_235697", "icd10cm_easy_272914"]
+Example failed-case code and contrasting options:
+Traceback (most recent call last):
+  File "<repo>/.venv-sandbox/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 3816, in get_loc
+    return self._engine.get_loc(casted_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 172, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 201, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'id'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+  File "<block>", line 110, in <module>
+  File "<repo>/.venv-sandbox/lib/python3.12/site-packages/pandas/core/series.py", line 1102, in __getitem__
+    return self._get_value(key)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv-sandbox/lib/python3.12/site-packages/pandas/core/series.py", line 1189, in _get_value
+    loc = self.index.get_loc(label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/.venv-sandbox/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc
+    raise KeyError(key) from err
+KeyError: 'id'
+
+```

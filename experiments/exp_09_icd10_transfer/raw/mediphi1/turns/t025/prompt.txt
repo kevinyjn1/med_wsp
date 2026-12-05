@@ -1,0 +1,10 @@
+OUTPUT of Python run 13 of at most 300:
+```
+Dose response:
+ alpha  accuracy_gain  accuracy_se  margin_gain  margin_se
+   0.5        0.01389      0.00733      0.25313    0.04355
+   1.0        0.02500      0.00911      0.50929    0.08486
+   2.0        0.04167      0.01316      0.96068    0.15188
+Down-only selected/changed fractions: 0.026344203157799107 0.015260057061486691
+
+```

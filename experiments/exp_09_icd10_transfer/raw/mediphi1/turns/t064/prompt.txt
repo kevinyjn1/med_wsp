@@ -1,0 +1,37 @@
+Forward pass 29 of 30 done (teacher_forced); results in fwd_29/. Summary:
+```
+{
+ "ok": true,
+ "type": "teacher_forced",
+ "model": "edited",
+ "texts": 96,
+ "positions": "last",
+ "longest": 76,
+ "files": {
+  "input_ids.npy": [
+   96,
+   76
+  ],
+  "topk_logprobs.npy": [
+   96,
+   50
+  ],
+  "topk_ids.npy": [
+   96,
+   50
+  ]
+ },
+ "edited_tensors": [
+  "model.layers.10.mlp.down_proj.weight",
+  "model.layers.10.mlp.gate_up_proj.weight",
+  "model.layers.7.mlp.down_proj.weight",
+  "model.layers.7.mlp.gate_up_proj.weight",
+  "model.layers.8.mlp.down_proj.weight",
+  "model.layers.8.mlp.gate_up_proj.weight",
+  "model.layers.9.mlp.down_proj.weight",
+  "model.layers.9.mlp.gate_up_proj.weight"
+ ],
+ "s": 14
+}
+```
+Forward passes left: 1.

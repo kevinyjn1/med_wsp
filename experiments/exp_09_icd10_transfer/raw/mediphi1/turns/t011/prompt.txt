@@ -1,0 +1,1 @@
+The forward pass failed and was not counted: WorkerError: the model process ended without a result (W1204 21:57:37.535000 92141 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.)

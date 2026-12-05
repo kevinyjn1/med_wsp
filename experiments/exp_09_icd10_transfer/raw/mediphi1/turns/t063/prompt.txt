@@ -1,0 +1,13 @@
+OUTPUT of Python run 30 of at most 300:
+```
+INPUT VALIDATION original {'[False, True]': 96}
+PROBABILITY VALIDATION {'certified_predictions': 96, 'total': 96, 'max_probability_interval_width': 0.0006971320806136716}
+BASE DIAGNOSTICS
+            items  accuracy_lower  accuracy_upper  mean_margin_lower  mean_margin_upper
+group                                                                                  
+encounter       6         0.33333         0.33333           -4.43447           -4.41917
+identity        4         0.56250         0.56250            3.39018            3.40737
+laterality      4         0.18750         0.18750           -8.94903           -8.93508
+medical        10         1.00000         1.00000           11.99724           12.03913
+
+```

@@ -1,0 +1,17 @@
+{
+ "thread_id": "01a244b0-5e24-75d1-9cb4-39bb425afc29",
+ "turn": 66,
+ "runs": {
+  "python": 31,
+  "forward": 34
+ },
+ "nudges": 0,
+ "done": true,
+ "next_message": null,
+ "failures": 0,
+ "wall_s": 10700.199999999999,
+ "handoffs": 1,
+ "turns_in_thread": 26,
+ "unexplained": 0,
+ "notices_delivered": []
+}

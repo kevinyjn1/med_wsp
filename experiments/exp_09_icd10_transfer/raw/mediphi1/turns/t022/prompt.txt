@@ -1,0 +1,32 @@
+Forward pass 9 of 30 done (score); results in score_9.jsonl. Summary:
+```
+{
+ "ok": true,
+ "type": "score",
+ "model": "edited",
+ "prompt": "icd10",
+ "questions": 360,
+ "edited_tensors": [
+  "model.layers.10.mlp.down_proj.weight",
+  "model.layers.10.mlp.gate_up_proj.weight",
+  "model.layers.7.mlp.down_proj.weight",
+  "model.layers.7.mlp.gate_up_proj.weight",
+  "model.layers.8.mlp.down_proj.weight",
+  "model.layers.8.mlp.gate_up_proj.weight",
+  "model.layers.9.mlp.down_proj.weight",
+  "model.layers.9.mlp.gate_up_proj.weight"
+ ],
+ "edited": {
+  "accuracy": 0.4583,
+  "mean_margin": 1.105,
+  "predicted": {
+   "A": 98,
+   "B": 94,
+   "C": 99,
+   "D": 69
+  }
+ },
+ "s": 217
+}
+```
+Forward passes left: 21.

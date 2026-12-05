@@ -1,0 +1,10 @@
+OUTPUT of Python run 5 of at most 300:
+```
+Score row schema: ['id', 'answer', 'original', 'edited']
+Score row excerpt: {"id": "icd10cm_medium_536052", "answer": "D", "original": {"pred": "A", "correct": false, "margin": -19.59375, "letter_logprobs": [-0.0001, -9.3751, -16.0938, -19.5938]}, "edited": {"pred": "A", "correct": false, "margin": -19.625, "letter_logprobs": [-0.0001, -8.8751, -16.8126, -19.6251]}}
+Stored screening original/donor accuracy: {'b_correct': 0.41389, 'd_correct': 0.48889}
+Attention edit counts: {'model.layers.10.self_attn.qkv_proj.weight': {'selected': 28311552, 'changed_bf16': 14944049}, 'model.layers.10.self_attn.o_proj.weight': {'selected': 9437184, 'changed_bf16': 6826964}, 'model.layers.14.self_attn.qkv_proj.weight': {'selected': 28311552, 'changed_bf16': 15065059}, 'model.layers.14.self_attn.o_proj.weight': {'selected': 9437184, 'changed_bf16': 6569303}, 'model.layers.16.self_attn.qkv_proj.weight': {'selected': 28311552, 'changed_bf16': 15530166}, 'model.layers.16.self_attn.o_proj.weight': {'selected': 9437184, 'changed_bf16': 6445296}}
+Selected fraction: 0.029637228552523997
+Changed fraction: 0.017110566820253418
+
+```

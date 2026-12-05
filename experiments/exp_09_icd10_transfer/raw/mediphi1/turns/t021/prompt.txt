@@ -1,0 +1,13 @@
+OUTPUT of Python run 11 of at most 300:
+```
+Sparse-unit paired: {'macro_delta': 0.011111111111111112, 'macro_se': 0.0067850521952181955, 'n': 360, 'rescues': 5, 'regressions': 1}
+Sparse-unit margin: {'macro_delta': 0.20112847313284873, 'macro_se': 0.04449949801130985, 'n': 360, 'rescues': 5, 'regressions': 1}
+Sparse-unit by level:
+          gain      dm
+level                 
+easy    0.0083  0.4203
+hard    0.0250  0.1625
+medium  0.0000  0.0206
+Twice-dose selected/changed fraction: 0.07903260947339733 0.044668690268608154
+
+```

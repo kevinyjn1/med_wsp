@@ -1,0 +1,20 @@
+OUTPUT of Python run 26 of at most 300:
+```
+CONTROL MINUS BASE {'n': 1024, 'delta': -0.005676799794446854, 'se': 0.005221039085531763, 'ci95': [-0.01591003640208911, 0.004556436813195401]}
+CANDIDATE MINUS CONTROL {'n': 1024, 'delta': 0.03656803786698016, 'se': 0.0076598813983392135, 'ci95': [0.0215546703262353, 0.05158140540772502]}
+CANDIDATE-CONTROL MARGIN {'n': 1024, 'delta': 0.9120113469992707, 'se': 0.0983384095306757, 'ci95': [0.7192680643191462, 1.104754629679395]}
+DISCORDANT {'candidate_wins': 50, 'control_wins': 12, 'two_sided_sign_p': 1.2143807700186297e-06}
+ACCURACY BY DIFFICULTY
+        original_correct  edited_correct  control_correct
+level                                                    
+easy             0.68139         0.71293          0.68139
+hard             0.40909         0.44920          0.40107
+medium           0.40541         0.42643          0.39640
+FROZEN CANDIDATE RESTORED AND HASH-VERIFIED 8
+PROMPT FORMAT EXCERPT
+'The exact evaluation prompt for one question of each difficulty level. The three solved examples before the question are fixed per level. The answer letter is read from the next-token logits at the end of the prompt.\n\n===== easy =====\n<|user|>\nAnswer A,B,C,D according to the answer to this multiple '
+EXISTING TEACHER-FORCED FILE SCHEMA
+{'ids': ('list', 32), 'lengths': ('list', 32), 'positions': ('str', 3), 'model': ('str', 8), 'note': ('str', 165)}
+[('hidden_11.npy', (32, 629, 3072)), ('hidden_7.npy', (32, 629, 3072)), ('input_ids.npy', (32, 629)), ('mlp_act_10.npy', (32, 629, 8192)), ('mlp_act_7.npy', (32, 629, 8192)), ('mlp_act_8.npy', (32, 629, 8192)), ('mlp_act_9.npy', (32, 629, 8192)), ('token_logprobs.npy', (32, 628))]
+
+```

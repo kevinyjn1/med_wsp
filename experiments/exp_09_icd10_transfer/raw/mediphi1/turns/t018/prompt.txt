@@ -1,0 +1,22 @@
+OUTPUT of Python run 9 of at most 300:
+```
+Combined paired: {'macro_delta': 0.024999999999999998, 'macro_se': 0.010703906166473343, 'n': 360, 'rescues': 12, 'regressions': 3}
+Combined margin: {'macro_delta': 0.7121527791851096, 'macro_se': 0.106512787192187, 'n': 360, 'rescues': 12, 'regressions': 3}
+Combined by level:
+          gain      dm
+level                 
+easy    0.0167  0.6375
+hard    0.0417  0.7237
+medium  0.0167  0.7753
+
+Activation metadata keys: ['ids', 'lengths', 'positions', 'model', 'note']
+Metadata excerpt: {"ids": ["icd10cm_hard_491747", "icd10cm_medium_702526", "icd10cm_hard_313321", "icd10cm_hard_323765", "icd10cm_easy_171714", "icd10cm_easy_363715", "icd10cm_easy_113900", "icd10cm_medium_74502", "icd10cm_medium_201040", "icd10cm_hard_457977", "icd10cm_medium_193006", "icd10cm_easy_568380", "icd10cm_hard_483040", "icd10cm_medium_144894", "icd10cm_hard_694482", "icd10cm_hard_622521", "icd10cm_hard_573369", "icd10cm_medium_90898", "icd10cm_medium_618301", "icd10cm_medium_49772", "icd10cm_easy_444692", "icd10cm_hard_727831", "icd10cm_hard_555129", "icd10cm_easy_186098", "icd10cm_medium_748444", "icd10cm_medium_700833", "icd10cm_hard_249413", "icd10cm_easy_246300", "icd10cm_medium_648869", "icd10cm_hard_367958", "icd10cm_easy_295803", "icd10cm_easy_417401"], "lengths": [603, 597, 542, 628, 489, 523, 502, 529, 591, 587, 563, 517, 629, 573, 552, 567, 604, 548, 530, 546, 530, 565, 610, 509, 523, 569, 623, 526, 565, 603, 501, 531], "positions": "all", "model": "original", "note": "arrays are float16; with positions 'last' they are taken at each text's last token; with 'all' they are right-padded to the longest text; input_ids is padded with -1"}
+First input tail IDs: [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+Tokenizer special token IDs: {'<|user|>': 32010, '<|assistant|>': 32001, '<|end|>': 32007, '<|endoftext|>': 32000, '<unk>': 0}
+Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+  File "<block>", line 21, in <module>
+OverflowError: number too small to fit in target type
+while processing 'ids'
+
+```

@@ -1,0 +1,20 @@
+OUTPUT of Python run 18 of at most 300:
+```
+POOLED REPLICATION: {'macro_delta': 0.043977095536055506, 'macro_se': 0.009016774274611073, 'n': 1024, 'rescues': 66, 'regressions': 21}
+POOLED MARGIN: {'macro_delta': 1.0887615939628172, 'macro_se': 0.08928994850193207, 'n': 1024, 'rescues': 66, 'regressions': 21}
+          n     base   edited     gain       dm
+level                                          
+easy    345  0.63768  0.67826  0.04058  1.63442
+hard    338  0.39645  0.44675  0.05030  0.88443
+medium  341  0.37243  0.41349  0.04106  0.74743
+Replication donor gap and candidate recovery: 0.04870194597241743 0.9029843604393577
+Difficulty-specific output-only surrogate replication gain: 0.003898734894527321
+Diagnostic slopes: {'easy': 1.0388, 'medium': 1.0518, 'hard': 1.0108}
+Replication encounter contrast:
+                      n  net    gain  donor_gain
+encounter_contrast                              
+False               802   37  0.0461      0.0499
+True                222    8  0.0360      0.0450
+Installed random control: tensors 132 changed values 170682619
+
+```

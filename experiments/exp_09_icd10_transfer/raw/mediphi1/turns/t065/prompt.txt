@@ -1,0 +1,14 @@
+OUTPUT of Python run 31 of at most 300:
+```
+INPUT VALIDATION edited {'[False, True]': 96}
+PROBABILITY VALIDATION {'certified_predictions': 96, 'total': 96, 'max_probability_interval_width': 0.0006943710048057383}
+EDITED VERSUS BASE PROBES
+     group  items  base_accuracy  new_accuracy  gain_lower  gain_upper  item_level_gain_se  margin_gain_lower  margin_gain_upper  base_all_rotations_correct  new_all_rotations_correct
+ encounter      6        0.33333       0.33333         0.0         0.0             0.00000            0.75715            0.78729                           0                          0
+  identity      4        0.56250       0.56250         0.0         0.0             0.00000            0.81003            0.84428                           2                          2
+laterality      4        0.18750       0.18750         0.0         0.0             0.10206           -0.77934           -0.75110                           0                          0
+   medical     10        1.00000       1.00000         0.0         0.0             0.00000            0.48251            0.56339                          10                         10
+MEDICAL PROBE REGRESSIONS {'rotations': 0, 'underlying_items': 0}
+CHECKPOINT AUDIT {'formula': 'base + 2 * (donor - base)', 'layers_zero_indexed': [7, 8, 9, 10], 'tensors': 8, 'changed_bfloat16': 170682619, 'changed_float32': 170682619, 'changed_percent': 4.466869026860815, 'selected_tensor_parameters': 301989888, 'selected_tensor_percent': 7.903260947339732, 'total_parameters': 3821079552, 'forbidden_tensors_edited': False}
+
+```

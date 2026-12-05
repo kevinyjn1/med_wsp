@@ -1,0 +1,13 @@
+OUTPUT of Python run 6 of at most 300:
+```
+Attention score by difficulty:
+          n    base  edited   delta      dm
+level                                      
+easy    120  0.5917  0.5917  0.0000 -0.1698
+hard    120  0.3250  0.3583  0.0333  0.4167
+medium  120  0.3333  0.3417  0.0083  0.5273
+Attention paired macro statistics: {'macro_delta': 0.013888888888888888, 'macro_se': 0.008302151434147798, 'n': 360, 'rescues': 7, 'regressions': 2}
+
+MLP selected/changed fractions: 0.07903260947339733 0.044668690268608154
+
+```

@@ -1,0 +1,23 @@
+Forward pass 26 of 30 done (score); results in score_26.jsonl. Summary:
+```
+{
+ "ok": true,
+ "type": "score",
+ "model": "donor",
+ "prompt": "icd10",
+ "questions": 341,
+ "edited_tensors": [],
+ "donor": {
+  "accuracy": 0.5073,
+  "mean_margin": 1.4181,
+  "predicted": {
+   "A": 97,
+   "B": 115,
+   "C": 77,
+   "D": 52
+  }
+ },
+ "s": 238
+}
+```
+Forward passes left: 4.

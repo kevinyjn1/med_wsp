@@ -1,0 +1,15 @@
+OUTPUT of Python run 12 of at most 300:
+```
+Twice-dose paired: {'macro_delta': 0.041666666666666664, 'macro_se': 0.013160153731201697, 'n': 360, 'rescues': 19, 'regressions': 4}
+Twice-dose margin: {'macro_delta': 0.9606770843267443, 'macro_se': 0.15187522845225906, 'n': 360, 'rescues': 19, 'regressions': 4}
+Twice-dose by level:
+          gain      dm
+level                 
+easy    0.0250  1.6536
+hard    0.0667  0.6872
+medium  0.0333  0.5411
+Eligible differing values: 2009525233
+Random-control target count: 170682619
+Snapshot: <repo>/experiments/exp_09_icd10_transfer/raw/mediphi1/work/best_mlp_alpha2
+
+```

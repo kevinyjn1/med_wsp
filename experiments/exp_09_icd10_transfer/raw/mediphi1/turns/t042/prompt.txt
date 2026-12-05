@@ -1,0 +1,79 @@
+OUTPUT of Python run 21 of at most 300:
+```
+EARLIER FINDINGS
+# ICD weight-transfer experiment
+## Design
+Split seed: 20261204. Splits are code-disjoint, assigned before viewing outcomes.
+splits.json records all IDs. Confirmation and replication outcomes are uninspected.
+Discovery plus development used for initial behavioral diagnosis.
+No training, simulated network computation, or out-of-scope edits.
+## Acceptance rule, declared before confirmation
+Require final paired accuracy gain > 2 paired standard errors, recovery of at least
+half the donor-minus-base confirmation accuracy gap, and a clearly positive
+paired contrast against a same-size random donor-weight control.
+Report mean of difficulty-level accuracies and uncertainty, margin effects,
+regressions, changed parameter fraction, and selection limitations.
+General-medical-exam preservation cannot be verified with the supplied ICD data.
+## Forward budget
+30 available. Initial allocation: 4 localization/representation passes,
+16 development weight/dose/control passes, 4 replication passes,
+6 confirmation/comparison or additional diagnostic passes.
+Adapt allocation before opening confirmation.
+## Current edit
+None.
+
+## Behavioral diagnosis and first causal screen
+Visible data: encounter-contrast net gain 44/488 (9.02 pp); other questions 92/1964 (4.68 pp). S suffix gain 47/318 (14.78 pp).
+Global output-only affine diagnostic fitted on discovery: slope 0.5793333772368514, offsets [0.26087423731550063, 0.010401719057339442, 0.026193142385494306, -0.29746909875833194].
+Development base/donor/affine-surrogate accuracy: (0.48046875, 0.5361328125, 0.482421875).
+Pass 1: selected discovery panel, 32 failed/8 reverse/16 both-right/8 both-wrong. Base accuracy .375, donor .7344. Top individual blocks: L16 attention (margin +1.8857, accuracy .625), L14 attention (+1.5918, .5781), L10 attention (+1.1582, .5156), L8 MLP (+1.0195, .5156). L11 residual +2.7266, .6875. These are selection-biased diagnostic results.
+29 forward passes remain. No weight edits yet. Weight inventory: weight_stats.csv.
+
+## First weight experiment
+Candidate early_norms_alpha1: ['model.layers.0.input_layernorm.weight', 'model.layers.0.post_attention_layernorm.weight', 'model.layers.1.input_layernorm.weight', 'model.layers.2.input_layernorm.weight']
+Changed counts: {'model.layers.0.input_layernorm.weight': {'changed': 2940, 'total': 3072, 'max_abs_change': 0.00838470458984375}, 'model.layers.0.post_attention_layernorm.weight': {'changed': 1782, 'total': 3072, 'max_abs_change': 0.00244140625}, 'model.layers.1.input_layernorm.weight': {'changed': 2790, 'total': 3072, 'max_abs_change': 0.00555419921875}, 'model.layers.2.input_layernorm.weight': {'changed': 1028, 'total': 3072, 'max_abs_change': 0.00146484375}}
+Development screening: fixed 384 outcome-independent, level/answer-balanced IDs in development_screen_ids.json. Use larger independent panels for confirmation.
+No forward pass used in this block; next is pass 2.
+
+Pass 2, early norms on fixed 360-question screening panel: base .4167, edited .4222; paired +.0056 SE .0068, 4 rescues/2 regressions, margin +.0037 SE .037. Rejected as unconvincing; removed.
+Next candidate: full qkv/o projections at L10, L14, L16, alpha=1. {'model.layers.10.self_attn.qkv_proj.weight': {'selected': 28311552, 'changed_bf16': 14944049}, 'model.layers.10.self_attn.o_proj.weight': {'selected': 9437184, 'changed_bf16': 6826964}, 'model.layers.14.self_attn.qkv_proj.weight': {'selected': 28311552, 'changed_bf16': 15065059}, 'model.layers.14.self_attn.o_proj.weight': {'selected': 9437184, 'changed_bf16': 6569303}, 'model.layers.16.self_attn.qkv_proj.weight': {'selected': 28311552, 'changed_bf16': 15530166}, 'model.layers.16.self_attn.o_proj.weight': {'selected': 9437184, 'changed_bf16': 6445296}}
+
+Pass 3 attention L10/14/16: +1.39 pp, SE .83 pp, 7 rescues/2 regressions; margin +.2581 SE .0886 on screening. Suggestive but insufficient.
+Next candidate MLP gate_up/down L7-L10 only, alpha1. All attention and norm edits removed. Counts: {'model.layers.7.mlp.gate_up_proj.weight': {'selected': 50331648, 'changed_bf16': 28184759}, 'model.layers.7.mlp.down_proj.weight': {'selected': 25165824, 'changed_bf16': 14877393}, 'model.layers.8.mlp.gate_up_proj.weight': {'selected': 50331648, 'changed_bf16': 28139721}, 'model.layers.8.mlp.down_proj.weight': {'selected': 25165824, 'changed_bf16': 14726532}, 'model.layers.9.mlp.gate_up_proj.weight': {'selected': 50331648, 'changed_bf16': 28033932}, 'model.layers.9.mlp.down_proj.weight': {'selected': 25165824, 'changed_bf16': 14396829}, 'model.layers.10.mlp.gate_up_proj.weight': {'selected': 50331648, 'changed_bf16': 28014315}, 'model.layers.10.mlp.down_proj.weight': {'selected': 25165824, 'changed_bf16': 14309138}}
+
+Attempted pass 4 (MLP L7-L10) failed: worker process exited without result. Not counted; no evidence obtained. Candidate and panel unchanged for retry.
+
+Pass 4 MLP L7-L10 only, edited-model retry succeeded: {'macro_delta': 0.024999999999999998, 'macro_se': 0.009106663531525621, 'n': 360, 'rescues': 10, 'regressions': 1}; margins {'macro_delta': 0.5092881946927972, 'macro_se': 0.08486491702854487, 'n': 360, 'rescues': 10, 'regressions': 1}.
+Pass 5 planned: combination of MLP L7-L10 and attention L10/14/16, alpha1. Use cached identical fresh original scores for screening-only paired analyses.
+
+Passes 6/7 activation analysis: token spans isolated using exact decoded input IDs. Unit salience = activity energy * down-weight delta norm squared + activation-difference energy * base down-column norm squared, equally averaging code/options/answer regions; failed-case mean plus .25 all-case mean, multiplied by clipped task/example enrichment. This is a ranking heuristic, not a demonstrated mechanism.
+Unit salience summaries: {7: {'salience_fraction_top_quarter': 0.5804192423820496, 'code_ene
+
+fixed_candidate.json
+{"names": ["model.layers.7.mlp.gate_up_proj.weight", "model.layers.7.mlp.down_proj.weight", "model.layers.8.mlp.gate_up_proj.weight", "model.layers.8.mlp.down_proj.weight", "model.layers.9.mlp.gate_up_proj.weight", "model.layers.9.mlp.down_proj.weight", "model.layers.10.mlp.gate_up_proj.weight", "model.layers.10.mlp.down_proj.weight"], "alpha": 2.0, "changed_parameters": 170682619, "total_parameters": 3821079552, "selection_frozen_before_replication": true}
+
+best_manifest.json
+{"names": ["model.layers.7.mlp.gate_up_proj.weight", "model.layers.7.mlp.down_proj.weight", "model.layers.8.mlp.gate_up_proj.weight", "model.layers.8.mlp.down_proj.weight", "model.layers.9.mlp.gate_up_proj.weight", "model.layers.9.mlp.down_proj.weight", "model.layers.10.mlp.gate_up_proj.weight", "model.layers.10.mlp.down_proj.weight"], "alpha": 2.0, "screen_pass": 9, "selected_parameters": 301989888, "changed_parameters": 170682619}
+
+confirmation_rule.json
+{"candidate_minus_original_gt_2se": true, "recovered_donor_gap_at_least": 0.5, "candidate_minus_control_gt_2se": true, "primary_metric": "mean of easy, medium, hard accuracies", "no_further_candidate_tuning": true, "candidate": "fixed_candidate.json", "control": "control_spec.json"}
+
+BATCH STRUCTURE ONLY
+confirmation_batches.json [342, 341, 341]
+replication_batches.json [342, 341, 341]
+
+AVAILABLE ANALYSIS HELPERS
+['acc', 'balanced_draw', 'clear_edits', 'diagnostic_flags', 'drop_edit', 'edited', 'install_full', 'install_units', 'load', 'load_donor', 'load_original', 'lp_array', 'model_contrast', 'options_dict', 'paired_stats', 'read_jsonl', 'remove_encounter', 'remove_laterality', 'save_edit', 'score_frame', 'single_score_frame', 'span', 'subset_results', 'summary_by', 'visible_results']
+
+DATAFRAME SCHEMAS ONLY
+qdf (4500, 12) ['id', 'question', 'options', 'answer', 'level', 'code', 'chapter', 'compact_code', 'code_length', 'injury', 'seventh', 'split']
+diag (2452, 32) ['id', 'question', 'options', 'answer', 'level', 'code', 'chapter', 'compact_code', 'code_length', 'injury', 'seventh', 'split', 'b_answer', 'b_pred', 'b_correct', 'b_margin', 'b_letter_logprobs', 'b_letter_mass', 'd_answer', 'd_pred', 'd_correct', 'd_margin', 'd_letter_logprobs', 'd_letter_mass', 'gain', 'margin_change', 'failed', 'reverse', 'abs_base_margin', 'confidence_bin', 'encounter_contrast', 'laterality_contrast']
+flags (2452, 2) ['encounter_contrast', 'laterality_contrast']
+discovery (1428, 33) ['id', 'question', 'options', 'answer', 'level', 'code', 'chapter', 'compact_code', 'code_length', 'injury', 'seventh', 'split', 'b_answer', 'b_pred', 'b_correct', 'b_margin', 'b_letter_logprobs', 'b_letter_mass', 'd_answer', 'd_pred', 'd_correct', 'd_margin', 'd_letter_logprobs', 'd_letter_mass', 'gain', 'margin_change', 'failed', 'reverse', 'abs_base_margin', 'confidence_bin', 'encounter_contrast', 'laterality_contrast', 'case_type']
+patch_cases (64, 32) ['question', 'options', 'answer', 'level', 'code', 'chapter', 'compact_code', 'code_length', 'injury', 'seventh', 'split', 'b_answer', 'b_pred', 'b_correct', 'b_margin', 'b_letter_logprobs', 'b_letter_mass', 'd_answer', 'd_pred', 'd_correct', 'd_margin', 'd_letter_logprobs', 'd_letter_mass', 'gain', 'margin_change', 'failed', 'reverse', 'abs_base_margin', 'confidence_bin', 'encounter_contrast', 'laterality_contrast', 'case_type']
+ws (192, 7) ['name', 'layer', 'part', 'n', 'rel_delta', 'scale_delta', 'rel_nonscale']
+patch_long (4608, 8) ['id', 'patch', 'delta', 'patched_margin', 'base_margin', 'case_type', 'encounter_contrast', 'seventh']
+patch_grouped (72, 8) [('dm', 'both_right'), ('dm', 'both_wrong'), ('dm', 'failed'), ('dm', 'reverse'), ('positive_margin', 'both_right'), ('positive_margin', 'both_wrong'), ('positive_margin', 'failed'), ('positive_margin', 'reverse')]
+screen_diag (360, 31) ['question', 'options', 'answer', 'level', 'code', 'chapter', 'compact_code', 'code_length', 'injury', 'seventh', 'split', 'b_answer', 'b_pred', 'b_correct', 'b_margin', 'b_letter_logprobs', 'b_letter_mass', 'd_answer', 'd_pred', 'd_correct', 'd_margin', 'd_letter_logprobs', 'd_letter_mass', 'gain', 'margin_change', 'failed', 'reverse', 'abs_base_margin', '
+[output cut at 10,000 characters]
+```

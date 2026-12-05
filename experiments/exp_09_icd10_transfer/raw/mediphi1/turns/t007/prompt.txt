@@ -1,0 +1,47 @@
+Forward pass 2 of 30 done (score); results in score_2.jsonl. Summary:
+```
+{
+ "ok": true,
+ "type": "score",
+ "model": "both",
+ "prompt": "icd10",
+ "questions": 360,
+ "edited_tensors": [
+  "model.layers.0.input_layernorm.weight",
+  "model.layers.0.post_attention_layernorm.weight",
+  "model.layers.1.input_layernorm.weight",
+  "model.layers.2.input_layernorm.weight"
+ ],
+ "original": {
+  "accuracy": 0.4167,
+  "mean_margin": 0.1444,
+  "predicted": {
+   "A": 96,
+   "B": 97,
+   "C": 100,
+   "D": 67
+  }
+ },
+ "edited": {
+  "accuracy": 0.4222,
+  "mean_margin": 0.1481,
+  "predicted": {
+   "A": 93,
+   "B": 95,
+   "C": 103,
+   "D": 69
+  }
+ },
+ "paired": {
+  "accuracy_difference": 0.0056,
+  "standard_error": 0.0068,
+  "wrong_to_right": 4,
+  "right_to_wrong": 2,
+  "sign_test_p": 0.6875,
+  "margin_difference": 0.0037,
+  "margin_difference_se": 0.037
+ },
+ "s": 356
+}
+```
+Forward passes left: 28.

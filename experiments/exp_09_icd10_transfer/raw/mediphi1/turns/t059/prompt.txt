@@ -1,0 +1,30 @@
+OUTPUT of Python run 27 of at most 300:
+```
+CONFIRMATION ACCURACY BY LEVEL
+        original_correct  edited_correct  donor_correct  control_correct
+level                                                                   
+easy            0.681388        0.712934       0.728707         0.681388
+hard            0.409091        0.449198       0.449198         0.401070
+medium          0.405405        0.426426       0.456456         0.396396
+MACRO ACCURACIES {'original_correct': 0.498628, 'edited_correct': 0.529519, 'donor_correct': 0.544787, 'control_correct': 0.492951}
+DONOR GAP {'n': 1024, 'delta': 0.04615887163669683, 'se': 0.009790306293509894, 'ci95': [0.02696987130141744, 0.06534787197197622]}
+RECOVERED FRACTION 0.6692372880270845
+GAIN MINUS HALF DONOR GAP {'n': 1024, 'delta': 0.0078118022541848854, 'se': 0.006583243743612569, 'ci95': [-0.00509135548329575, 0.020714959991665522]}
+FROZEN ACCEPTANCE RULE {'candidate_minus_base_gt_2se': True, 'recovered_at_least_half_donor_gap': True, 'candidate_minus_control_gt_2se': True, 'all_passed': True}
+QUESTION/CODE COUNTS 1024 1006
+FROZEN LETTER-BIAS SURROGATE {'n': 1024, 'delta': -0.004726322503275556, 'se': 0.004894107158100334, 'ci95': [-0.01431877253315221, 0.004866127526601098]}
+DIAGNOSTIC FLAG IMPLEMENTATION
+Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+  File "<block>", line 107, in <module>
+  File "<home>/.local/share/uv/python/cpython-3.12-macos-aarch64-none/lib/python3.12/inspect.py", line 1285, in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.12-macos-aarch64-none/lib/python3.12/inspect.py", line 1267, in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.12-macos-aarch64-none/lib/python3.12/inspect.py", line 1096, in findsource
+    raise OSError('could not get source code')
+OSError: could not get source code
+
+```
