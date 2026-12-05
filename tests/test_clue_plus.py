@@ -1,6 +1,6 @@
 """The pure parts of the CLUE+ tasks: chat layout and answer parsing (no data download, no model)."""
 
-from wsp import clue_plus, machine
+from wsp import clue_plus, machine, models
 
 
 def test_chat_has_system_then_shots_then_the_example():
@@ -36,7 +36,7 @@ def test_medec_prompt_names_both_answers():
 
 def test_paper_scores_cover_the_three_models_for_every_task():
     for task, scores in clue_plus.PAPER.items():
-        assert set(scores) == {"phi", "mediphi", "mediphi_instruct"}, task
+        assert set(scores) == set(models.MODEL_IDS), task
 
 
 def test_free_disk_is_a_positive_number():

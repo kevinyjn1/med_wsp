@@ -19,6 +19,8 @@ MODEL_IDS = {
     "phi": "microsoft/Phi-3.5-mini-instruct",
     "mediphi": "microsoft/MediPhi",
     "mediphi_instruct": "microsoft/MediPhi-Instruct",
+    # The medical-coding specialist (ICD-9, ICD-10, ATC code lists), one of the five experts merged into MediPhi.
+    "mediphi_medcode": "microsoft/MediPhi-MedCode",
 }
 
 

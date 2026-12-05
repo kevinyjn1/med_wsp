@@ -30,9 +30,9 @@ CACHE = REPO / "experiments" / "exp_08_clue_plus" / "cache"  # downloaded data, 
 
 # Scores reported for these tasks in the MediPhi paper (Tables 11 and 12; the same numbers are on the model cards).
 PAPER = {
-    "meqsum": {"phi": 36.7, "mediphi": 37.9, "mediphi_instruct": 42.8},
-    "medec": {"phi": 14.8, "mediphi": 29.1, "mediphi_instruct": 34.4},
-    "icd10cm": {"phi": 49.3, "mediphi": 55.5, "mediphi_instruct": 54.9},
+    "meqsum": {"phi": 36.7, "mediphi": 37.9, "mediphi_instruct": 42.8, "mediphi_medcode": 33.5},
+    "medec": {"phi": 14.8, "mediphi": 29.1, "mediphi_instruct": 34.4, "mediphi_medcode": 18.1},
+    "icd10cm": {"phi": 49.3, "mediphi": 55.5, "mediphi_instruct": 54.9, "mediphi_medcode": 68.7},
 }
 
 SOURCES = {

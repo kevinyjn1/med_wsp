@@ -232,7 +232,8 @@ def summarize(tag: str, base: str = "phi") -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--models", nargs="+", default=list(models.MODEL_IDS), choices=list(models.MODEL_IDS))
+    parser.add_argument("--models", nargs="+", default=["phi", "mediphi", "mediphi_instruct"],
+                        choices=list(models.MODEL_IDS))  # fmt: skip
     parser.add_argument("--tasks", nargs="+", default=list(TASKS), choices=TASKS)
     parser.add_argument("--icd-sample", type=int, default=1000, help="questions per ICD10CM difficulty level")
     parser.add_argument("--limit", type=int, default=0, help="smoke test: only the first N examples per task")
