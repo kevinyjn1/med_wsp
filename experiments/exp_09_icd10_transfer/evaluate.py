@@ -38,6 +38,7 @@ from wsp import icd10, machine, medqa, models
 from wsp.checkpoints import Checkpoint
 from wsp.gpu_lock import gpu_lock
 from wsp.lab import FROZEN
+from wsp.patching import as_checkpoint_values, restore_weights, write_weights
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "processed"
@@ -46,11 +47,6 @@ HELD_OUT_PER_LEVEL = 2000
 CHUNK = 512
 DISK_FLOOR_GB = 2.5
 CONTROL_SEEDS = (1, 2)
-
-
-def as_checkpoint_values(tensor: torch.Tensor) -> torch.Tensor:
-    """Round like a saved checkpoint (bfloat16), as the edit lab does with every edit before it runs."""
-    return tensor.to(torch.float32).to(torch.bfloat16)
 
 
 def allocate(total: int, counts: dict[str, int]) -> dict[str, int]:
@@ -137,20 +133,6 @@ def blend_tensors(
 def folder_tensors(folder: Path) -> Iterator[tuple[str, torch.Tensor]]:
     for path in sorted(folder.glob("*.npy")):
         yield path.name[: -len(".npy")], torch.from_numpy(np.load(path, mmap_mode="r")[...].copy())
-
-
-def put(model, tensors: Iterator[tuple[str, torch.Tensor]]) -> list[str]:
-    """Write tensors into the model, rounded like a checkpoint. Returns the names written."""
-    params, written = dict(model.named_parameters()), []
-    with torch.no_grad():
-        for name, tensor in tensors:
-            params[name].copy_(as_checkpoint_values(tensor).to(params[name].device, params[name].dtype))
-            written.append(name)
-    return written
-
-
-def restore(model, names: list[str], base: Checkpoint) -> None:
-    put(model, ((name, base.get(name)) for name in names))
 
 
 def score(model, tokenizer, items: list[dict], path: Path, style: str) -> list[dict]:
@@ -279,16 +261,16 @@ def main() -> None:
         score(model, tokenizer, held_out, original_path, "icd10")
         score(model, tokenizer, medqa_test, guard["original"], "chat")
         for name in pending:
-            written = put(model, variants[name]())
+            written = write_weights(model, variants[name]())
             print(f"{name}: {len(written)} tensors written", flush=True)
             score(model, tokenizer, held_out, files[name], "icd10")
-            restore(model, written, base)
+            restore_weights(model, written, base)
         if not complete(
             guard["edit"], medqa_test
         ):  # the guardrail, also when the edit's held-out file was reused
-            written = put(model, edit_tensors())
+            written = write_weights(model, edit_tensors())
             score(model, tokenizer, medqa_test, guard["edit"], "chat")
-            restore(model, written, base)
+            restore_weights(model, written, base)
         del model
         models.release_gpu_cache()
     donor_path = OUT / f"held_out_{args.donor}.jsonl"

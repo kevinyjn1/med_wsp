@@ -144,6 +144,30 @@ def swapped_weights(model, donor_tensors: dict[str, torch.Tensor]):
                 params[name].copy_(tensor)
 
 
+def as_checkpoint_values(tensor: torch.Tensor) -> torch.Tensor:
+    """Round like a saved checkpoint (bfloat16), as the edit lab does with every edit before it runs."""
+    return tensor.to(torch.float32).to(torch.bfloat16)
+
+
+def write_weights(model, tensors) -> list[str]:
+    """Write (name, tensor) pairs into the model for good, rounded like a checkpoint. Returns the names written.
+
+    Unlike `swapped_weights` this keeps no copy of what it replaces, so a change that touches most of the model
+    does not need the model's size again in memory. Undo it with `restore_weights`.
+    """
+    params, written = dict(model.named_parameters()), []
+    with torch.no_grad():
+        for name, tensor in tensors:
+            params[name].copy_(as_checkpoint_values(tensor).to(params[name].device, params[name].dtype))
+            written.append(name)
+    return written
+
+
+def restore_weights(model, names: list[str], base) -> None:
+    """Put the tensors of `base` (a `wsp.checkpoints.Checkpoint`) back into the model."""
+    write_weights(model, ((name, base.get(name)) for name in names))
+
+
 def layer_tensor_names(layer: int, part: str) -> list[str]:
     """State-dict names of one part of a Phi-3 decoder layer: "attn", "mlp" or "all"."""
     prefix = f"model.layers.{layer}."

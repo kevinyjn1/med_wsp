@@ -1,0 +1,24 @@
+{
+ "phi": {
+  "score": 49.133333333333326,
+  "by_level": {
+   "easy": 66.14999999999999,
+   "medium": 41.9,
+   "hard": 39.35
+  },
+  "n": 6000,
+  "correct": 2948
+ },
+ "mediphi_medcode": {
+  "score": 70.66666666666667,
+  "by_level": {
+   "easy": 88.8,
+   "medium": 56.00000000000001,
+   "hard": 67.2
+  },
+  "n": 6000,
+  "correct": 4240
+ },
+ "failed_cases": 1498,
+ "reverse_cases": 206
+}

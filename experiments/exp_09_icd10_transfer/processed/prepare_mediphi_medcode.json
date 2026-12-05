@@ -1,0 +1,36 @@
+{
+ "seed": 0,
+ "per_level": {
+  "practice": 1500,
+  "held_out": 2000
+ },
+ "agreement_with_exp08": {
+  "questions": 600,
+  "generated_answer_is_a_letter": 598,
+  "same_letter": 595
+ },
+ "practice": {
+  "phi": {
+   "score": 48.044444444444444,
+   "by_level": {
+    "easy": 65.2,
+    "medium": 39.53333333333333,
+    "hard": 39.4
+   },
+   "n": 4500,
+   "correct": 2162
+  },
+  "mediphi_medcode": {
+   "score": 70.71111111111112,
+   "by_level": {
+    "easy": 88.0,
+    "medium": 56.333333333333336,
+    "hard": 67.80000000000001
+   },
+   "n": 4500,
+   "correct": 3182
+  },
+  "failed_cases": 1174,
+  "reverse_cases": 154
+ }
+}
