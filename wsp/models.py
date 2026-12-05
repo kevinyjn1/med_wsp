@@ -9,6 +9,12 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+# transformers reads the weight files with four threads unless this is set. On 2026-12-04 a model load hung
+# for an hour inside that threaded read: two threads deadlocked in the safetensors library (one held the
+# interpreter lock while waiting for the other's one-time initialization, which needed that lock to finish).
+# One thread reads the same tensors, a few seconds slower, and cannot deadlock.
+os.environ.setdefault("HF_DEACTIVATE_ASYNC_LOAD", "1")
+
 MODEL_IDS = {
     "phi": "microsoft/Phi-3.5-mini-instruct",
     "mediphi": "microsoft/MediPhi",
