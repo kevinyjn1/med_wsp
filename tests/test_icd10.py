@@ -65,3 +65,54 @@ def test_the_task_message_names_the_numbers_it_is_given():
     assert "4,500 questions" in message
     assert '"prompt"' not in message  # an ICD-10 session has one prompt, so the requests have no such field
     assert message.encode("ascii", "ignore").decode() == message
+
+
+def load_evaluation():
+    import importlib.util
+
+    path = icd10.clue_plus.REPO / "experiments" / "exp_09_icd10_transfer" / "evaluate.py"
+    spec = importlib.util.spec_from_file_location("exp09_evaluate", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_quotas_follow_the_counts_and_add_up():
+    evaluate = load_evaluation()
+    quota = evaluate.allocate(10, {"a": 6, "b": 3, "c": 1})
+    assert quota == {"a": 6, "b": 3, "c": 1}
+    quota = evaluate.allocate(7, {"a": 50, "b": 30, "c": 20})
+    assert sum(quota.values()) == 7 and quota["a"] >= quota["b"] >= quota["c"]
+    with pytest.raises(ValueError, match="cannot place"):
+        evaluate.allocate(11, {"a": 6, "b": 3, "c": 1})
+
+
+def test_a_random_control_moves_exactly_its_quota_of_differing_weights():
+    import numpy as np
+    import torch
+
+    evaluate = load_evaluation()
+    base = torch.zeros(4, 5)
+    donor = base.clone()
+    donor[0] = 1.0  # five entries differ
+    new = evaluate.random_part(base, donor, 3, 2.0, np.random.default_rng(0))
+    assert int((new != base).sum()) == 3
+    assert set(new[new != base].tolist()) == {2.0}  # base + 2 * (donor - base)
+    assert int((new[1:] != 0).sum()) == 0  # entries where the donor equals the base are never touched
+    with pytest.raises(ValueError, match="above"):
+        evaluate.random_part(base, donor, 6, 2.0, np.random.default_rng(0))
+
+
+def test_a_variant_is_compared_with_the_unedited_model_level_by_level():
+    evaluate = load_evaluation()
+    items = [{"id": str(i), "level": "easy" if i < 2 else "hard"} for i in range(6)]
+    right = lambda flags: [{"correct": bool(f)} for f in flags]
+    result = evaluate.against(
+        items, right([1, 0, 0, 0, 0, 0]), right([1, 1, 1, 0, 0, 0]), right([1, 1, 1, 1, 0, 0])
+    )
+    assert result["original_accuracy"] == 25.0  # (1/2 + 0/4) / 2
+    assert result["accuracy"] == 62.5  # (2/2 + 1/4) / 2
+    assert result["difference"] == 37.5
+    assert (result["wrong_to_right"], result["right_to_wrong"]) == (2, 0)
+    assert (result["failed_cases"], result["failed_cases_fixed"]) == (3, 2)
+    assert result["share_of_donor_gain"] == 37.5 / 50.0  # the donor: (2/2 + 2/4) / 2 = 75
