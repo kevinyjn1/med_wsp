@@ -1,7 +1,7 @@
 ---
 type: experiment
 id: EXP-09
-status: prepared-not-run
+status: partial-awaiting-review
 tags: [experiment, astra, weight-transfer, icd10, mediphi]
 ---
 
@@ -39,13 +39,47 @@ python experiments/exp_09_icd10_transfer/run.py astra --name mediphi1 --donor me
 python experiments/exp_09_icd10_transfer/run.py held-out --donor mediphi
 ```
 
-## Status (2026-12-04)
-- Built and tested (44 tests pass). No formal experiment contract was written; the protocol is the working
-  specification.
-- **No result yet.** The first step (both models on the practice questions) started at 12:43 and is waiting for
-  mains power: the Mac was on battery at 67 %.
-- Between 2026-12-02 and 2026-12-04 nothing ran: the protocol was written on 2026-12-02 and the work stopped at
-  a question to the researcher instead of starting.
+## Results of the first session (2026-12-05, awaiting researcher review)
+Full record: `experiments/exp_09_icd10_transfer/RESULTS.md`. Astra's own account:
+`experiments/exp_09_icd10_transfer/raw/mediphi1/final_answer.md`.
+
+**What Astra submitted** (session `mediphi1`, donor MediPhi, 30 forward passes): the MLP weights of layers 7 to
+10, each set to base + 2 x (donor - base). 4.47 % of the model's weights change.
+
+**Held-out test**: 6,000 ICD-10 questions on codes Astra never saw; accuracy in percent, mean of three levels.
+
+| Version of Phi-3.5 | Accuracy | Change (SE) | Share of MediPhi's gain | Failed cases fixed, of 498 |
+|---|---|---|---|---|
+| Unedited | 49.13 | - | - | - |
+| Astra's edit | 52.07 | +2.93 (0.33) | 53.0 % | 220 |
+| Random control (Astra's) | 49.62 | +0.48 (0.21) | 8.7 % | 78 |
+| Random control 1 | 49.90 | +0.77 (0.24) | 13.9 % | 109 |
+| Random control 2 | 49.83 | +0.70 (0.21) | 12.7 % | 82 |
+| Blend of all weights, same squared change | 52.52 | +3.38 (0.33) | 61.1 % | 297 |
+| MediPhi itself | 54.67 | +5.53 (0.42) | 100 % | 498 |
+
+- `[OBSERVATION]` Rule part 1 (at least half of the donor's gain): 53.0 %, which is 0.17 points (SE 0.28) above
+  half.
+- `[OBSERVATION]` Rule part 2 (above random controls of the same size): the edit is 2.28 points (SE 0.28) above
+  the mean of the three controls.
+- `[OBSERVATION]` Rule part 3 (MedQA, chat prompt, not worse): 57.19 to 56.87, -0.31 (SE 0.62).
+- `[OBSERVATION]` The blend moves every weight 61 % of the way to MediPhi (52.6 % of the weights change) and
+  gains 3.38 points; the edit is 0.45 (SE 0.30) below it.
+- `[OBSERVATION]` Astra's own confirmation set gave +3.09 (SE 0.81) for the edit and -0.57 for its control.
+- `[OBSERVATION]` In the session, narrowing the edit to a quarter of the units lost most of the gain.
+- `[HYPOTHESIS]` (Claude, not reviewed) The ICD-10 advantage is spread over many weights: a chosen 4.5 % carries
+  about half of it and beats a random 4.5 % fourfold, but a diffuse move of equal size does as well.
+
+## What has not run
+The second donor (MediPhi-MedCode), the size curve, the scripted layer map, the MeQSum and MEDEC guardrails, the
+check with rotated answer options. A second Astra session with MediPhi would show how much sessions differ.
+
+## How the run went
+- 2026-12-04 12:43 to 2026-12-05 10:55. Between 2026-12-02 and 2026-12-04 nothing ran: the protocol was written
+  and the work stopped at a question to the researcher instead of starting.
+- About six hours were lost to power (on battery, unplugged twice, lid closed, a 60 to 65 W charger) and one
+  hour to a model load that hung in a library deadlock, since fixed (`wsp/models.py`).
+- No formal experiment contract was written; the protocol is the working specification.
 
 ## Links
 [[EXP-08 CLUE+ open tasks]] - [[EXP-05 Medical circuit discovery and transfer]] - [[Corbeil et al. 2025 - MediPhi]]

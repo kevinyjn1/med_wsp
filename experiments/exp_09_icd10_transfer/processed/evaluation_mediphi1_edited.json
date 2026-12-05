@@ -1,0 +1,211 @@
+{
+ "session": "mediphi1",
+ "donor": "mediphi",
+ "edit_folder": "edited",
+ "edit": {
+  "tensors": [
+   {
+    "name": "model.layers.10.mlp.down_proj.weight",
+    "entries": 25165824,
+    "entries_changed": 14309138,
+    "relative_change": 0.03440475091338158
+   },
+   {
+    "name": "model.layers.10.mlp.gate_up_proj.weight",
+    "entries": 50331648,
+    "entries_changed": 28014315,
+    "relative_change": 0.031949784606695175
+   },
+   {
+    "name": "model.layers.7.mlp.down_proj.weight",
+    "entries": 25165824,
+    "entries_changed": 14877393,
+    "relative_change": 0.04002562537789345
+   },
+   {
+    "name": "model.layers.7.mlp.gate_up_proj.weight",
+    "entries": 50331648,
+    "entries_changed": 28184759,
+    "relative_change": 0.03410179913043976
+   },
+   {
+    "name": "model.layers.8.mlp.down_proj.weight",
+    "entries": 25165824,
+    "entries_changed": 14726532,
+    "relative_change": 0.03859739750623703
+   },
+   {
+    "name": "model.layers.8.mlp.gate_up_proj.weight",
+    "entries": 50331648,
+    "entries_changed": 28139721,
+    "relative_change": 0.033632792532444
+   },
+   {
+    "name": "model.layers.9.mlp.down_proj.weight",
+    "entries": 25165824,
+    "entries_changed": 14396829,
+    "relative_change": 0.035586658865213394
+   },
+   {
+    "name": "model.layers.9.mlp.gate_up_proj.weight",
+    "entries": 50331648,
+    "entries_changed": 28033932,
+    "relative_change": 0.03264527767896652
+   }
+  ],
+  "entries_changed": 170682619,
+  "squared_change": 556.9481887817383,
+  "factor": 1.9997826094653348,
+  "share_of_change_not_along_the_donor": 6.478468491787602e-05,
+  "share_of_weights_changed": 0.044668690268608154
+ },
+ "held_out": {
+  "donor": {
+   "n": 6000,
+   "accuracy": 54.66666666666667,
+   "original_accuracy": 49.13333333333333,
+   "difference": 5.533333333333332,
+   "standard_error": 0.4233929324304557,
+   "wrong_to_right": 498,
+   "right_to_wrong": 166,
+   "by_level": {
+    "easy": 73.0,
+    "hard": 44.7,
+    "medium": 46.300000000000004
+   }
+  },
+  "edit": {
+   "n": 6000,
+   "accuracy": 52.06666666666666,
+   "original_accuracy": 49.13333333333333,
+   "difference": 2.9333333333333336,
+   "standard_error": 0.3285178259714235,
+   "wrong_to_right": 285,
+   "right_to_wrong": 109,
+   "by_level": {
+    "easy": 69.35,
+    "hard": 43.25,
+    "medium": 43.6
+   },
+   "share_of_donor_gain": 0.5301204819277108,
+   "failed_cases": 498,
+   "failed_cases_fixed": 220,
+   "donor_also_wrong": 2554,
+   "donor_also_wrong_fixed": 65
+  },
+  "control_astra": {
+   "n": 6000,
+   "accuracy": 49.61666666666667,
+   "original_accuracy": 49.13333333333333,
+   "difference": 0.4833333333333333,
+   "standard_error": 0.20590168359488747,
+   "wrong_to_right": 91,
+   "right_to_wrong": 62,
+   "by_level": {
+    "easy": 67.65,
+    "hard": 39.4,
+    "medium": 41.8
+   },
+   "share_of_donor_gain": 0.08734939759036141,
+   "failed_cases": 498,
+   "failed_cases_fixed": 78,
+   "donor_also_wrong": 2554,
+   "donor_also_wrong_fixed": 13
+  },
+  "control_1": {
+   "n": 6000,
+   "accuracy": 49.900000000000006,
+   "original_accuracy": 49.13333333333333,
+   "difference": 0.7666666666666668,
+   "standard_error": 0.24365153790783123,
+   "wrong_to_right": 130,
+   "right_to_wrong": 84,
+   "by_level": {
+    "easy": 67.2,
+    "hard": 40.150000000000006,
+    "medium": 42.35
+   },
+   "share_of_donor_gain": 0.13855421686746985,
+   "failed_cases": 498,
+   "failed_cases_fixed": 109,
+   "donor_also_wrong": 2554,
+   "donor_also_wrong_fixed": 21
+  },
+  "control_2": {
+   "n": 6000,
+   "accuracy": 49.83333333333333,
+   "original_accuracy": 49.13333333333333,
+   "difference": 0.7000000000000001,
+   "standard_error": 0.21291534526638217,
+   "wrong_to_right": 103,
+   "right_to_wrong": 61,
+   "by_level": {
+    "easy": 68.25,
+    "hard": 39.300000000000004,
+    "medium": 41.949999999999996
+   },
+   "share_of_donor_gain": 0.1265060240963855,
+   "failed_cases": 498,
+   "failed_cases_fixed": 82,
+   "donor_also_wrong": 2554,
+   "donor_also_wrong_fixed": 21
+  },
+  "blend": {
+   "n": 6000,
+   "accuracy": 52.516666666666666,
+   "original_accuracy": 49.13333333333333,
+   "difference": 3.3833333333333333,
+   "standard_error": 0.331655984855678,
+   "wrong_to_right": 303,
+   "right_to_wrong": 100,
+   "by_level": {
+    "easy": 70.6,
+    "hard": 42.3,
+    "medium": 44.65
+   },
+   "share_of_donor_gain": 0.61144578313253,
+   "failed_cases": 498,
+   "failed_cases_fixed": 297,
+   "donor_also_wrong": 2554,
+   "donor_also_wrong_fixed": 6
+  }
+ },
+ "edit_minus": {
+  "control_astra": {
+   "difference": 2.4499999999999997,
+   "standard_error": 0.3077607250568196
+  },
+  "control_1": {
+   "difference": 2.166666666666667,
+   "standard_error": 0.30322640205501467
+  },
+  "control_2": {
+   "difference": 2.2333333333333334,
+   "standard_error": 0.3189723682168143
+  },
+  "blend": {
+   "difference": -0.45000000000000007,
+   "standard_error": 0.2955426843870491
+  },
+  "mean_of_random_controls": {
+   "difference": 2.283333333333333,
+   "standard_error": 0.27850882070633826
+  },
+  "half_of_donor_gain": {
+   "difference": 0.16666666666666669,
+   "standard_error": 0.2777782085483848
+  }
+ },
+ "medqa_test_chat": {
+  "n": 1273,
+  "accuracy": 56.87352710133543,
+  "original_accuracy": 57.18774548311076,
+  "difference": -0.3142183817753339,
+  "standard_error": 0.6187198684362233,
+  "wrong_to_right": 29,
+  "right_to_wrong": 33,
+  "by_level": {
+   "all": 56.87352710133543
+  }
+ }
+}

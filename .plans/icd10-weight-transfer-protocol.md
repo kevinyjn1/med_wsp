@@ -3,7 +3,9 @@
 - Date: 2026-12-02 (interview on 2026-12-01 and 2026-12-02).
 - Interviewed: the researcher. One instruction from Filippos Bellos was relayed by the researcher and is quoted.
 - Status: agreed with the researcher for the first Astra session (three answers of 2026-12-04, see the decision
-  log); running as EXP-09 (`experiments/exp_09_icd10_transfer/`). Not yet shown to Filippos.
+  log). Steps 1 to 3, 5 and 6 ran for the donor MediPhi on 2026-12-04 and 2026-12-05 as EXP-09
+  (`experiments/exp_09_icd10_transfer/RESULTS.md`). Steps 4, 7 and 8 (map, size curve, MedCode) have not run.
+  Not yet shown to Filippos.
 - Marks: `[DECISION]` the researcher (or Filippos, where named) chose it. `[ASSUMPTION]` a default nobody chose;
   it is Claude's judgement. `[HYPOTHESIS]` an expectation, not a fact. `[OPEN]` still to be decided.
 

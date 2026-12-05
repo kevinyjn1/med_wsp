@@ -1,0 +1,78 @@
+{
+ "by_prompt": {
+  "icd10": {
+   "n": 6000,
+   "original_accuracy": 0.49116666666666664,
+   "edited_accuracy": 0.5206666666666667,
+   "accuracy_difference": 0.02950000000000008,
+   "wrong_to_right": 285,
+   "right_to_wrong": 108,
+   "sign_test_p": 1.6200907611090995e-19,
+   "margin_difference": 0.9219895837207636,
+   "margin_difference_se": 0.03623643689465572,
+   "predicted_original": {
+    "A": 1532,
+    "B": 1759,
+    "C": 1594,
+    "D": 1115
+   },
+   "predicted_edited": {
+    "A": 1672,
+    "B": 1654,
+    "C": 1511,
+    "D": 1163
+   }
+  }
+ },
+ "edited_tensors": [
+  {
+   "name": "model.layers.10.mlp.down_proj.weight",
+   "relative_change": 0.03440475091338158,
+   "entries_changed": 14309556,
+   "entries": 25165824
+  },
+  {
+   "name": "model.layers.10.mlp.gate_up_proj.weight",
+   "relative_change": 0.031949784606695175,
+   "entries_changed": 28015171,
+   "entries": 50331648
+  },
+  {
+   "name": "model.layers.7.mlp.down_proj.weight",
+   "relative_change": 0.04002562537789345,
+   "entries_changed": 14877767,
+   "entries": 25165824
+  },
+  {
+   "name": "model.layers.7.mlp.gate_up_proj.weight",
+   "relative_change": 0.03410179913043976,
+   "entries_changed": 28185528,
+   "entries": 50331648
+  },
+  {
+   "name": "model.layers.8.mlp.down_proj.weight",
+   "relative_change": 0.03859739750623703,
+   "entries_changed": 14726890,
+   "entries": 25165824
+  },
+  {
+   "name": "model.layers.8.mlp.gate_up_proj.weight",
+   "relative_change": 0.033632792532444,
+   "entries_changed": 28140500,
+   "entries": 50331648
+  },
+  {
+   "name": "model.layers.9.mlp.down_proj.weight",
+   "relative_change": 0.035586658865213394,
+   "entries_changed": 14397223,
+   "entries": 25165824
+  },
+  {
+   "name": "model.layers.9.mlp.gate_up_proj.weight",
+   "relative_change": 0.03264527767896652,
+   "entries_changed": 28034708,
+   "entries": 50331648
+  }
+ ],
+ "share_of_weights_changed": 0.04466992656843801
+}

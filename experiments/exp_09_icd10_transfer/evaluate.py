@@ -207,6 +207,18 @@ def against(items: list[dict], original: list[dict], variant: list[dict], donor:
     return result
 
 
+def between(items: list[dict], first: list[dict], second: list[dict]) -> dict:
+    """Accuracy of `first` minus `second` on the same questions (levels count equally), with its standard error."""
+    change = np.array([r["correct"] for r in first], float) - np.array([r["correct"] for r in second], float)
+    levels = sorted({item.get("level", "all") for item in items})
+    of_level = [np.array([item.get("level", "all") == level for item in items]) for level in levels]
+    spread = np.sqrt(sum(change[m].var(ddof=1) / m.sum() for m in of_level)) / len(levels)
+    return {
+        "difference": 100 * float(np.mean([change[m].mean() for m in of_level])),
+        "standard_error": 100 * float(spread),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", required=True, help="session folder under raw/")
@@ -233,9 +245,10 @@ def main() -> None:
           f"({100 * described['entries_changed'] / total:.2f} % of the model), factor {described['factor']:.3f}, "
           f"{100 * described['share_of_change_not_along_the_donor']:.2f} % of the change not along the donor", flush=True)  # fmt: skip
 
-    variants = {
-        "edit": lambda: ((name, torch.from_numpy(np.asarray(array).copy())) for name, array in edit.items())
-    }
+    def edit_tensors() -> Iterator[tuple[str, torch.Tensor]]:
+        return ((name, torch.from_numpy(np.array(array))) for name, array in edit.items())
+
+    variants = {"edit": edit_tensors}
     if args.astra_control:
         variants["control_astra"] = lambda: folder_tensors(run / "work" / args.astra_control)
     for seed in CONTROL_SEEDS:
@@ -269,8 +282,12 @@ def main() -> None:
             written = put(model, variants[name]())
             print(f"{name}: {len(written)} tensors written", flush=True)
             score(model, tokenizer, held_out, files[name], "icd10")
-            if name == "edit":
-                score(model, tokenizer, medqa_test, guard["edit"], "chat")
+            restore(model, written, base)
+        if not complete(
+            guard["edit"], medqa_test
+        ):  # the guardrail, also when the edit's held-out file was reused
+            written = put(model, edit_tensors())
+            score(model, tokenizer, medqa_test, guard["edit"], "chat")
             restore(model, written, base)
         del model
         models.release_gpu_cache()
@@ -292,6 +309,22 @@ def main() -> None:
         | {name: against(held_out, original, ordered(path, held_out), best) for name, path in files.items()
            if complete(path, held_out)},
     }  # fmt: skip
+    if complete(files.get("edit", Path("missing")), held_out):
+        mine = ordered(files["edit"], held_out)
+        others = {name: ordered(path, held_out) for name, path in files.items()
+                  if name != "edit" and complete(path, held_out)}  # fmt: skip
+        summary["edit_minus"] = {name: between(held_out, mine, rows) for name, rows in others.items()}
+        randoms = [rows for name, rows in others.items() if name.startswith("control")]
+        if randoms:  # against the average of the random controls, question by question
+            average = [
+                {"correct": float(np.mean([rows[i]["correct"] for rows in randoms]))}
+                for i in range(len(mine))
+            ]
+            summary["edit_minus"]["mean_of_random_controls"] = between(held_out, mine, average)
+        summary["edit_minus"]["half_of_donor_gain"] = between(
+            held_out, mine,
+            [{"correct": (a["correct"] + b["correct"]) / 2} for a, b in zip(original, best, strict=True)],
+        )  # fmt: skip
     if all(complete(p, medqa_test) for p in guard.values()):
         summary["medqa_test_chat"] = against(
             medqa_test, ordered(guard["original"], medqa_test), ordered(guard["edit"], medqa_test), None
@@ -303,6 +336,8 @@ def main() -> None:
             f"{row['failed_cases_fixed']}/{row['failed_cases']}")  # fmt: skip
         print(f"{name:<14} {row['accuracy']:6.2f}  {row['difference']:+5.2f} (SE {row['standard_error']:.2f})  "
               f"fixed {row['wrong_to_right']} broken {row['right_to_wrong']}{extra}", flush=True)  # fmt: skip
+    for name, row in summary.get("edit_minus", {}).items():
+        print(f"edit minus {name:<26} {row['difference']:+5.2f} (SE {row['standard_error']:.2f})", flush=True)
     if "medqa_test_chat" in summary:
         row = summary["medqa_test_chat"]
         print(f"MedQA test, chat prompt: {row['original_accuracy']:.2f} -> {row['accuracy']:.2f} "

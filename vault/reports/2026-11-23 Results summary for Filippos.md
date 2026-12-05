@@ -4,9 +4,9 @@ date: 2026-11-23
 tags: [report, summary]
 ---
 
-# Results so far - summary for Filippos (2026-11-23, updated 2026-12-01)
+# Results so far - summary for Filippos (2026-11-23, updated 2026-12-05)
 
-Everything below is a factual record of runs made between 2026-11-21 and 2026-12-01 on one MacBook, with GPT-6
+Everything below is a factual record of runs made between 2026-11-21 and 2026-12-05 on one MacBook, with GPT-6
 Astra driven through Codex. None of it has been reviewed yet. Exact protocols, numbers and limits are in the
 linked results files.
 
@@ -29,11 +29,28 @@ hover a cell for details.
 
    ICD-10 matches the paper, and both medical models lead Phi-3.5 by 6 points. MeQSum reproduces the paper's
    gaps. MEDEC reproduces only in part.
-3. **Weight transfer so far (MedQA, plain text).** Astra located the plain-text advantage in the early layers and
-   built a partial transfer (4 % of the weights), but withdrew it by its own rule: on the test split it gains
-   2.3 points with plain text and loses 0.9 in the chat format. Editing without a donor and layer looping found
-   no reliable gain.
-4. **Question for you:** should the locate-and-transfer work move from MedQA to the ICD-10 questions?
+3. **Astra moved about half of MediPhi's ICD-10 advantage into Phi-3.5 by copying weights** (new, 2026-12-05).
+   Given both models and the questions Phi-3.5 gets wrong and MediPhi gets right, Astra chose the MLP weights of
+   layers 7 to 10 (4.5 % of the model) and moved them twice as far as MediPhi's values. On 6,000 questions about
+   codes it never saw:
+
+   | Version of Phi-3.5 | Accuracy | Change | Failed cases fixed, of 498 |
+   |---|---|---|---|
+   | Unedited | 49.1 % | - | - |
+   | Astra's copy | 52.1 % | +2.9 points (SE 0.3) | 220 |
+   | Random copies of the same size (three) | 49.6 to 49.9 % | +0.5 to +0.8 | 78 to 109 |
+   | All weights moved 61 % of the way to MediPhi | 52.5 % | +3.4 (SE 0.3) | 297 |
+   | MediPhi itself | 54.7 % | +5.5 | 498 |
+
+   The copy recovers 53 % of MediPhi's lead and clearly beats random copies, and MedQA is unchanged (-0.3
+   points, SE 0.6). But a diffuse move of the whole model by the same total amount does as well, and narrowing
+   the copy further lost the gain. So the chosen weights carry the advantage, without being the only place it
+   lives.
+4. **The earlier MedQA transfer was weaker.** There Astra's copy (4 % of the weights) gained 2.3 points with a
+   plain-text prompt and lost 0.9 in the chat format, and it withdrew it. Editing without a donor and layer
+   looping found no reliable gain.
+5. **Next:** the same experiment with the medical-coding specialist MediPhi-MedCode as donor (19-point lead in
+   the paper against MediPhi's 6), and a curve of gain against the size of the copy.
 
 ## 1. Is there a gap to explain? (EXP-04, MedQA test, 1,273 questions)
 
@@ -131,7 +148,27 @@ with its standard error; the paper's lead is in brackets.
   notes of which 286 contain none). On the 311 notes with an error they name the right sentence in 31.8 %,
   28.0 % and 52.7 %.
 
-## 3. Main direction: locate and transfer (EXP-05; donor MediPhi-Instruct, bare prompt)
+## 3. Weight transfer on ICD-10 questions (EXP-09; donor MediPhi, chat format, 2026-12-05)
+What Filippos asked for on 2026-12-02: the models and the failed cases given to Astra.
+
+- **Setup.** 4,500 practice questions with both models' answers, of which 376 are failed cases (Phi-3.5 wrong,
+  MediPhi right). Astra had both sets of weights and 30 forward passes. The held-out test uses 6,000 questions on
+  codes that are not among the practice questions. The success rule was fixed before any run: at least half of
+  MediPhi's gain, clearly above random copies of the same size, MedQA not worse.
+- **What Astra did.** One patching pass located the difference in the early-to-middle layers. Copies of the
+  early norms and of attention in layers 10, 14, 16 gave little. The MLPs of layers 7 to 10 gave +1.4, +2.5 and
+  +4.2 points at half, full and double strength on its screening questions. A quarter of their units, or one
+  half of each MLP, lost the gain. It froze the four MLPs at double strength, then confirmed on questions it had
+  set aside: +3.1 points (SE 0.8) against -0.6 for a random control.
+- **Held-out result.** Table in the short version above. Against the rule: 53 % of MediPhi's gain (0.17 points
+  above half, SE 0.28); 2.3 points (SE 0.3) above the mean of three random controls; MedQA -0.3 (SE 0.6).
+- **Failed cases.** Of the 498 held-out failed cases the copy fixes 220 and random copies 78 to 109. Of the 166
+  questions only Phi-3.5 gets right, the copy turns 62 wrong, as MediPhi does.
+- **What it does not show.** That the advantage lives only in those four MLPs: moving every weight 61 % of the
+  way to MediPhi (the same total change) gains 3.4 points. Nor what was moved: Astra's own probe questions gave
+  no clear answer.
+
+## 4. Earlier direction: locate and transfer on MedQA (EXP-05; donor MediPhi-Instruct, bare prompt)
 - **Where it lives.** Giving Phi-3.5 the donor's residual stream after layer 10 (or later) makes its remaining
   layers reproduce the donor's answers (97 to 105 % of the margin difference on 60 questions only the donor gets
   right). No single layer's weights carry it: the largest single-layer swap gives 8 % of the effect. What helps
@@ -153,17 +190,17 @@ with its standard error; the paper's lead is in brackets.
   points (SE 1.50); on the others: -0.92 (SE 1.61). Astra reads this as better prompt handling, not new medical
   knowledge.
 
-## 4. Experiment 1: failure-guided editing without a donor (EXP-06)
+## 5. Experiment 1: failure-guided editing without a donor (EXP-06)
 Astra kept no edit; test accuracy stayed at 57.19 %. Its best candidate, one MLP unit in layer 26, gained +1.95
 points on the 512 questions used to choose it and +0.68 (SE 0.54) on 1,024 untouched ones. It found that Phi-3.5
 answers A too rarely (recall 49 % for A, 63 to 66 % for B, C, D); correcting that did not raise accuracy.
 
-## 5. Experiment 2: training-free layer looping (EXP-07)
+## 6. Experiment 2: training-free layer looping (EXP-07)
 28 configurations on 600 dev questions, chat prompt. None improves accuracy at p < 0.05. Best: the damped rule
 (Chen et al.) on layers 10 to 13, +1.83 points (p = 0.19), mean margin +0.63 (SE 0.19). Plain repetition of
 early layers costs 3.8 to 7.0 points. The follow-up sweep around layers 10 to 13 has not been run.
 
-## 6. MIT replication
+## 7. MIT replication
 - Experiment 3: replicated. Corpus identified in 6 of 6 Astra conversations; all 10 copying heads found; one
   head over-called in two conversations.
 - Experiment 8: MIT's Qwen3.5-0.8B edit rebuilt bit for bit. Scaled-down check (48 GSM8K problems, half MIT's
@@ -180,6 +217,9 @@ early layers costs 3.8 to 7.0 points. The follow-up sweep around layers 10 to 13
   nor in the model cards, nor in any released code; the bare format is our inference from the match in numbers.
 - The model card recommends the instruction in the system role. Our chat prompt has it in the user turn, and a
   system-role variant has not been scored.
+- ICD-10 transfer (EXP-09): one Astra session and one donor. The share of MediPhi's gain is 53 % with an
+  uncertainty that includes values under half. The edit moves weights twice as far as MediPhi's values, so it is
+  not a plain copy. Not run yet: the size curve, the second donor, guardrails other than MedQA.
 - CLUE+ (EXP-08): 3 of the 12 tasks, one run each. MEDEC is scored on the public part of the test set only (597
   of the paper's 925 notes), and the paper lists "2 few-shots" for it, which we took to be the two worked
   examples inside its system prompt. ICD-10 uses 1,000 sampled questions per difficulty level, and the paper
@@ -187,15 +227,18 @@ early layers costs 3.8 to 7.0 points. The follow-up sweep around layers 10 to 13
   released.
 
 ## Questions for you
-1. Should the target move from MedQA to the ICD-10 questions? There MediPhi leads Phi-3.5 by 6.2 points (SE 0.6)
-   in the chat format, the paper's numbers reproduce, and the answer is one letter as in MedQA, so the scoring
-   and patching approach of EXP-05 carries over.
-2. Is it worth spending runs on the controls for the transfer and on the layer 10 to 13 follow-up?
-3. Compute: everything ran on a laptop. Larger sessions and MIT's full evaluation need a GPU machine.
+1. Is the ICD-10 result the kind of transfer you had in mind, given that a diffuse move of the whole model does
+   as well as the chosen 4.5 %? Would a curve of gain against the size of the copy answer that for you?
+2. Is MediPhi-MedCode acceptable as the next donor? It is the specialist the ICD-10 skill comes from (68.7 in
+   the paper against MediPhi's 55.5), so a partial transfer would be much easier to measure.
+3. Is it worth spending runs on the layer 10 to 13 looping follow-up?
+4. Compute: everything ran on a laptop. Larger sessions and MIT's full evaluation need a GPU machine.
 
 ## Where things are
 - Results files: [EXP-04](../../experiments/exp_04_medqa_baseline/RESULTS.md),
   [EXP-08](../../experiments/exp_08_clue_plus/RESULTS.md),
+  [EXP-09](../../experiments/exp_09_icd10_transfer/RESULTS.md) with
+  [Astra's final answer](../../experiments/exp_09_icd10_transfer/raw/mediphi1/final_answer.md),
   [EXP-05b](../../experiments/exp_05_medical_circuit/RESULTS.md),
   [EXP-05c](../../experiments/exp_05_medical_circuit/RESULTS_05c.md),
   [EXP-06](../../experiments/exp_06_failure_guided_editing/RESULTS.md),

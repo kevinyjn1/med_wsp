@@ -109,7 +109,17 @@ None of the above has been reviewed by the researcher; nothing is in `research/0
 
 ## Next
 
-1. Nothing is running. All queued runs and both Astra sessions on Phi-3.5 are finished and written up.
+1. Nothing is running. All queued runs and the three Astra sessions on Phi-3.5 are finished and written up.
+   EXP-09 (2026-12-04 to 2026-12-05): Astra got Phi-3.5, MediPhi and the failed ICD-10 cases and submitted the
+   MLP weights of layers 7 to 10 at base + 2 x (donor - base), 4.47 % of the model. On 6,000 held-out questions:
+   49.13 to 52.07 (+2.93, SE 0.33), 53 % of MediPhi's gain; random controls of the same size +0.48 to +0.77; a
+   blend of all weights with the same squared change +3.38; MedQA chat -0.31 (SE 0.62). Record:
+   `experiments/exp_09_icd10_transfer/RESULTS.md`, awaiting review. Protocol and decisions:
+   `.plans/icd10-weight-transfer-protocol.md`. Not run: the MedCode donor (needs a 7.6 GB download and about
+   20 GB of free disk for the session's files), the size curve, the scripted layer map, the MeQSum and MEDEC
+   guardrails. `experiments/exp_09_icd10_transfer/raw/mediphi1/work` (19 GB) is local only.
+   Machine lessons of this run: weight files are read in one thread (a threaded read deadlocked); jobs and lab
+   passes pause on a low battery; do not edit `wsp/` files that lab workers import while a session runs.
    EXP-08 (the open CLUE+ tasks MEDEC, ICD10CM, MeQSum on the three models) ran on 2026-12-01 and is written up
    in `experiments/exp_08_clue_plus/RESULTS.md`, awaiting review: ICD10CM reproduces the paper and both medical
    models lead Phi-3.5 by about 6 points in the chat format; MeQSum reproduces the paper's gaps with a constant
