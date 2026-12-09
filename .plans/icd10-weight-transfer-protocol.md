@@ -4,7 +4,9 @@
 - Interviewed: the researcher. One instruction from Filippos Bellos was relayed by the researcher and is quoted.
 - Status: agreed with the researcher for the first Astra session (three answers of 2026-12-04, see the decision
   log). Steps 1 to 3, 5 and 6 ran for the donor MediPhi on 2026-12-04 and 2026-12-05 as EXP-09
-  (`experiments/exp_09_icd10_transfer/RESULTS.md`). Steps 4, 7 and 8 (map, size curve, MedCode) have not run.
+  (`experiments/exp_09_icd10_transfer/RESULTS.md`). Step 4 (the layer map) ran for both donors on 2026-12-05
+  and 2026-12-06, with the baselines of MedCode. Still to run: step 7 (size curve) and the Astra session of
+  step 8 (MedCode).
   Not yet shown to Filippos.
 - Marks: `[DECISION]` the researcher (or Filippos, where named) chose it. `[ASSUMPTION]` a default nobody chose;
   it is Claude's judgement. `[HYPOTHESIS]` an expectation, not a fact. `[OPEN]` still to be decided.

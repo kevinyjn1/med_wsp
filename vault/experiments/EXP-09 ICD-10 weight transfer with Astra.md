@@ -70,9 +70,17 @@ Full record: `experiments/exp_09_icd10_transfer/RESULTS.md`. Astra's own account
 - `[HYPOTHESIS]` (Claude, not reviewed) The ICD-10 advantage is spread over many weights: a chosen 4.5 % carries
   about half of it and beats a random 4.5 % fourfold, but a diffuse move of equal size does as well.
 
+## Second donor and layer map (2026-12-05 to 2026-12-06)
+- `[OBSERVATION]` MediPhi-MedCode, the paper's medical-coding specialist, scores 70.67 on the 6,000 held-out
+  questions against 49.13 for Phi-3.5: a lead of 21.5 points with 1,498 failed cases (MediPhi: 5.5 points, 498).
+- `[OBSERVATION]` Layer map, one layer's attention or MLP weights copied at a time, 384 practice questions. For
+  MediPhi-MedCode the gain sits in layers 2 to 13: the MLPs of layers 2 to 11 gain 1.6 to 4.7 points each (peak
+  layer 8), attention of layers 3 to 13 up to 3.4, and nothing from layer 16 on. For MediPhi no single part gives
+  a gain above noise; the margin shows the same band of early MLPs.
+
 ## What has not run
-The second donor (MediPhi-MedCode), the size curve, the scripted layer map, the MeQSum and MEDEC guardrails, the
-check with rotated answer options. A second Astra session with MediPhi would show how much sessions differ.
+The Astra session with MediPhi-MedCode, the size curve, the MeQSum and MEDEC guardrails, the check with rotated
+answer options. A second Astra session with MediPhi would show how much sessions differ.
 
 ## How the run went
 - 2026-12-04 12:43 to 2026-12-05 10:55. Between 2026-12-02 and 2026-12-04 nothing ran: the protocol was written

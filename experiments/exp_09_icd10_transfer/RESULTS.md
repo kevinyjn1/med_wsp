@@ -13,7 +13,8 @@ not make MedQA (chat prompt) worse by more than 2 standard errors.
 
 ## Run status
 PARTIAL. Complete: the first donor (MediPhi), one Astra session, the held-out test with controls, the MedQA
-guardrail. Not run: the second donor (MediPhi-MedCode), the size curve, the scripted layer map, the MeQSum and
+guardrail, the baselines of the second donor (MediPhi-MedCode) and the scripted layer map for both donors (added
+2026-12-06, see "Addendum"). Not run: the Astra session with MediPhi-MedCode, the size curve, the MeQSum and
 MEDEC guardrails, the check with rotated answer options.
 
 ## What actually ran
@@ -204,6 +205,38 @@ between Astra sessions.
   - `python experiments/exp_09_icd10_transfer/run.py held-out --donor mediphi`
   - `python experiments/exp_09_icd10_transfer/evaluate.py --name mediphi1 --donor mediphi --edit edited --astra-control control_alpha2`
 - The edit can be rebuilt without the local folder: base + 2 x (donor - base) for the eight tensors named above.
+
+## Addendum (2026-12-05 to 2026-12-06): the second donor's baselines and the layer map
+**MediPhi-MedCode** (the paper's medical-coding specialist; `run.py prepare` and `held-out` with
+`--donor mediphi_medcode`), same questions and scoring as above:
+
+| Questions | Phi-3.5 | MediPhi-MedCode | Failed cases | Reverse cases |
+|---|---|---|---|---|
+| Practice, 4,500 | 48.04 | 70.71 | 1,174 | 154 |
+| Held out, 6,000 | 49.13 | 70.67 (easy 88.8, medium 56.0, hard 67.2) | 1,498 | 206 |
+
+The paper reports 68.7 for this model on its ICD10CM task (generated answers, the full test sets).
+
+**Layer map** (`layer_map.py`, 2026-12-05 13:14 to 2026-12-06 07:33; `processed/layer_map_<donor>.jsonl`). One
+layer's attention weights or MLP weights (each with its norm) are copied from the donor into Phi-3.5 at factor 1,
+and the model is scored on 384 practice questions drawn at random (128 per level, seed 7). Changes are against
+unedited Phi-3.5 on the same questions; accuracy in points, margin = log-probability of the correct letter minus
+the best other letter.
+
+| Donor | Donor's own gain on the sample | Parts with the largest accuracy gain (SE) | Layers 16 to 31, every part |
+|---|---|---|---|
+| MediPhi-MedCode | +28.39 points, margin +3.88 | MLP 8 +4.69 (1.31); MLP 6, MLP 9, attention 12 +3.39; attention 9 +3.12; MLP 7, MLP 11, attention 8 +2.86 | between -0.78 and +0.52 |
+| MediPhi | +7.03 points, margin +0.91 | MLP 2 +2.60 (0.96); attention 0 +1.82 (1.00); MLP 8, attention 12 +1.56 | between -0.78 and +0.26 |
+
+- `[OBSERVATION]` MediPhi-MedCode: the MLPs of layers 2 to 11 each raise the margin by 0.21 to 0.84 (the peak is
+  layer 8) and accuracy by 1.6 to 4.7 points; attention in layers 3 to 13 raises accuracy by 0.3 to 3.4 points.
+  From layer 16 on no part moves accuracy by more than 0.8 points.
+- `[OBSERVATION]` MediPhi-MedCode: the 64 single-part accuracy gains add up to 47.4 points (MLPs 26.8, attention
+  20.6), more than the donor's own 28.4 on these questions.
+- `[OBSERVATION]` MediPhi: no single part gains more than 2.6 points and the 64 single-part gains add up to 0.0.
+  The margin shows the same band as for MediPhi-MedCode: the MLPs of layers 2 to 9 each raise it by 0.08 to 0.18.
+- Scope: one copy factor, practice questions only, standard errors of 0.5 to 1.4 points per part, so differences
+  between neighbouring parts are mostly within noise.
 
 ## Candidate interpretation
 None provided by the researcher.
